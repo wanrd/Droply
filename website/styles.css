@@ -60,6 +60,121 @@ body {
   white-space: nowrap;
 }
 
+section[id] {
+  scroll-margin-top: 86px;
+}
+
+/* =========================================================
+   FLOATING TOP DOCK (MAGIC UI STYLE)
+   ========================================================= */
+.top-dock-wrap {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 80;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+}
+
+.top-dock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 56px;
+  padding: 8px 10px;
+  border-radius: 18px;
+  background: rgba(14, 15, 20, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 12px 36px rgba(0, 0, 0, 0.48),
+    0 1px 0 rgba(255, 255, 255, 0.08) inset;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.dock-item {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: rgba(243, 243, 243, 0.78);
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  will-change: width, height;
+}
+
+.dock-item:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+}
+
+.dock-item--android:hover {
+  color: #4ade80;
+}
+
+.dock-svg {
+  width: 48%;
+  height: 48%;
+  pointer-events: none;
+}
+
+.dock-separator {
+  width: 1px;
+  height: 24px;
+  margin-inline: 4px;
+  background: rgba(255, 255, 255, 0.14);
+  flex-shrink: 0;
+}
+
+.dock-tooltip {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-4px);
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #14161f;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f3f4f6;
+  font-size: 0.72rem;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.dock-item:hover .dock-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width: 680px) {
+  .top-dock-wrap {
+    top: 12px;
+  }
+  .top-dock {
+    height: 50px;
+    padding: 6px 8px;
+    gap: 2px;
+    border-radius: 16px;
+  }
+  .dock-item {
+    width: 36px;
+    height: 36px;
+  }
+  .dock-tooltip {
+    display: none;
+  }
+}
+
 /* =========================================================
    BLOCK 01: PURE BLACK HERO WITH WANDERING COLOR
    ========================================================= */
@@ -72,7 +187,7 @@ body {
   background: #080808;
   overflow-x: clip;
   overflow-y: visible;
-  padding: clamp(36px, 6vh, 64px) 0 clamp(76px, 11vh, 120px);
+  padding: clamp(88px, 11vh, 116px) 0 clamp(76px, 11vh, 120px);
 }
 
 .hero-color-canvas {

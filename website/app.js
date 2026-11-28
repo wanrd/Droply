@@ -9,6 +9,7 @@
     heroCenterpiece: document.getElementById('heroCenterpiece'),
     heroWordmark: document.getElementById('heroWordmark'),
     heroBottomBar: document.getElementById('heroBottomBar'),
+    topDock: document.getElementById('topDock'),
     marqueeLeft: document.getElementById('marqueeLeft'),
     marqueeRight: document.getElementById('marqueeRight'),
     footerMonument: document.getElementById('footerMonument'),
@@ -186,6 +187,57 @@
   })();
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const supportsHoverMagnify = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  // =========================================================
+  // TOP DOCK (MAGIC UI SPRING MAGNIFICATION)
+  // =========================================================
+  const topDockController = (() => {
+    const dock = elements.topDock;
+    if (!dock) return null;
+
+    const items = Array.from(dock.querySelectorAll('.dock-item'));
+    if (!items.length) return null;
+
+    const BASE_SIZE = 40;
+    const MAG_SIZE = 56;
+    const DISTANCE = 130;
+    const sizes = items.map(() => BASE_SIZE);
+    let mouseX = Infinity;
+
+    if (supportsHoverMagnify && !prefersReducedMotion) {
+      dock.addEventListener('pointermove', (e) => {
+        mouseX = e.clientX;
+      });
+      dock.addEventListener('pointerleave', () => {
+        mouseX = Infinity;
+      });
+    }
+
+    function step(dt) {
+      if (!supportsHoverMagnify || prefersReducedMotion) return;
+      const lerpRate = clamp(dt * 16, 0, 1);
+      for (let i = 0; i < items.length; i++) {
+        const el = items[i];
+        let target = BASE_SIZE;
+        if (Number.isFinite(mouseX)) {
+          const rect = el.getBoundingClientRect();
+          const centerX = rect.left + rect.width * 0.5;
+          const dist = Math.abs(mouseX - centerX);
+          if (dist < DISTANCE) {
+            const weight = 0.5 + 0.5 * Math.cos((Math.PI * dist) / DISTANCE);
+            target = lerp(BASE_SIZE, MAG_SIZE, weight);
+          }
+        }
+        sizes[i] += (target - sizes[i]) * lerpRate;
+        const px = `${sizes[i].toFixed(2)}px`;
+        el.style.width = px;
+        el.style.height = px;
+      }
+    }
+
+    return { step };
+  })();
   let marqueeLeftPeriod = 0;
   let marqueeRightPeriod = 0;
 
@@ -234,6 +286,7 @@
 
     updateHeroStage(smoothScroll);
     if (heroColorField) heroColorField.step(now * 0.001, dt);
+    if (topDockController) topDockController.step(dt);
     updateMarquee(smoothScroll, now);
     updateFooterMonument();
 
