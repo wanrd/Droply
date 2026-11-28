@@ -36,10 +36,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@600;700&family=Inter:wght@500;600;700&family=Manrope:wght@300;400;500;600;700&family=Unbounded:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=34">
+  <link rel="stylesheet" href="styles.css?v=35">
 </head>
 <body>
   <div class="ambient-noise" aria-hidden="true"></div>
+
+  <!-- SITE-WIDE MAGIC UI METEORS PERIMETER SHOWER -->
+  <div id="siteMeteors" class="site-meteors" aria-hidden="true"></div>
 
   <!-- PROGRESSIVE BLUR VIEWPORT EDGES (MAGIC UI STYLE) -->
   <div class="progressive-blur progressive-blur--top" id="progressiveBlurTop" aria-hidden="true">
@@ -47,16 +50,8 @@
     <span class="pb-layer"></span>
     <span class="pb-layer"></span>
     <span class="pb-layer"></span>
-    <span class="pb-layer"></span>
-    <span class="pb-layer"></span>
-    <span class="pb-layer"></span>
-    <span class="pb-layer"></span>
   </div>
   <div class="progressive-blur progressive-blur--bottom" id="progressiveBlurBottom" aria-hidden="true">
-    <span class="pb-layer"></span>
-    <span class="pb-layer"></span>
-    <span class="pb-layer"></span>
-    <span class="pb-layer"></span>
     <span class="pb-layer"></span>
     <span class="pb-layer"></span>
     <span class="pb-layer"></span>
@@ -137,6 +132,15 @@
         <span class="dock-tooltip" aria-hidden="true">Характеристики</span>
       </a>
 
+      <a href="#download" class="dock-item" data-dock-label="Установка" aria-label="Установка приложений">
+        <svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span class="dock-tooltip" aria-hidden="true">Установка</span>
+      </a>
+
       <span class="dock-separator" aria-hidden="true"></span>
 
       <a href="downloads/Droply-Android.apk" download="Droply-Android.apk" class="dock-item dock-item--android" data-dock-label="Android APK" aria-label="Скачать Android APK">
@@ -165,8 +169,6 @@
   <main>
     <!-- BLOCK 01: PURE BLACK HERO WITH MAGIC UI METEORS -->
     <section id="hero" class="hero-stage" data-scroll-section="hero">
-      <div id="heroMeteors" class="hero-meteors" aria-hidden="true"></div>
-
       <div class="container hero-shell">
         <div class="hero-centerpiece" id="heroCenterpiece">
           <h1 class="hero-wordmark" id="heroWordmark">Droply</h1>
@@ -189,8 +191,6 @@
           </div>
         </div>
       </div>
-
-      <div class="hero-bottom-fade" aria-hidden="true"></div>
     </section>
 
     <!-- BLOCK 02: TEXT ON LEFT + ANDROID (GREEN) <-> APPLE (WHITE) BRIDGE ON RIGHT -->
@@ -578,6 +578,6 @@
     <div class="footer-bottom-shadow" aria-hidden="true"></div>
   </footer>
 
-  <script src="app.js?v=34" defer></script>
+  <script src="app.js?v=35" defer></script>
 </body>
 </html>

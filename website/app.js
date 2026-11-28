@@ -5,7 +5,7 @@
 
   const elements = {
     heroSection: document.getElementById('hero'),
-    heroMeteors: document.getElementById('heroMeteors'),
+    siteMeteors: document.getElementById('siteMeteors'),
     heroCenterpiece: document.getElementById('heroCenterpiece'),
     heroWordmark: document.getElementById('heroWordmark'),
     heroBottomBar: document.getElementById('heroBottomBar'),
@@ -65,23 +65,23 @@
   }
 
   // =========================================================
-  // HERO MAGIC UI METEORS SHOWER
+  // SITE-WIDE MAGIC UI METEORS SHOWER
   // =========================================================
   (() => {
-    const container = elements.heroMeteors;
+    const container = elements.siteMeteors;
     if (!container) return;
 
-    const METEOR_COUNT = 32;
+    const METEOR_COUNT = window.innerWidth < 768 ? 16 : 28;
     const fragment = document.createDocumentFragment();
 
     for (let i = 0; i < METEOR_COUNT; i++) {
       const meteor = document.createElement('span');
-      meteor.className = 'hero-meteor';
+      meteor.className = 'site-meteor';
 
       // Spread evenly across viewport + slight right overshoot for diagonal fall
       const baseLeft = ((i + 0.5) / METEOR_COUNT) * 118;
       const jitterLeft = (Math.random() - 0.5) * (110 / METEOR_COUNT);
-      const duration = 2.8 + Math.random() * 4.4;
+      const duration = 3.0 + Math.random() * 4.5;
       const delay = -(Math.random() * duration);
       const tailLen = 48 + Math.random() * 34;
 
@@ -101,7 +101,7 @@
   const supportsHoverMagnify = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   // =========================================================
-  // TOP DOCK (MAGIC UI SPRING MAGNIFICATION)
+  // TOP DOCK (MAGIC UI SPRING MAGNIFICATION, IDLE-SLEEPING)
   // =========================================================
   const topDockController = (() => {
     const dock = elements.topDock;
@@ -115,35 +115,58 @@
     const DISTANCE = 130;
     const sizes = items.map(() => BASE_SIZE);
     let mouseX = Infinity;
+    let isActive = false;
 
     if (supportsHoverMagnify && !prefersReducedMotion) {
-      dock.addEventListener('pointermove', (e) => {
-        mouseX = e.clientX;
-      });
+      dock.addEventListener(
+        'pointermove',
+        (e) => {
+          mouseX = e.clientX;
+          isActive = true;
+        },
+        { passive: true }
+      );
       dock.addEventListener('pointerleave', () => {
         mouseX = Infinity;
+        isActive = true;
       });
     }
 
     function step(dt) {
-      if (!supportsHoverMagnify || prefersReducedMotion) return;
+      if (!supportsHoverMagnify || prefersReducedMotion || !isActive) return;
       const lerpRate = clamp(dt * 16, 0, 1);
+      let anyMoving = false;
+      const centers = Number.isFinite(mouseX)
+        ? items.map((el) => {
+            const rect = el.getBoundingClientRect();
+            return rect.left + rect.width * 0.5;
+          })
+        : null;
+
       for (let i = 0; i < items.length; i++) {
         const el = items[i];
         let target = BASE_SIZE;
-        if (Number.isFinite(mouseX)) {
-          const rect = el.getBoundingClientRect();
-          const centerX = rect.left + rect.width * 0.5;
-          const dist = Math.abs(mouseX - centerX);
+        if (centers) {
+          const dist = Math.abs(mouseX - centers[i]);
           if (dist < DISTANCE) {
             const weight = 0.5 + 0.5 * Math.cos((Math.PI * dist) / DISTANCE);
             target = lerp(BASE_SIZE, MAG_SIZE, weight);
           }
         }
-        sizes[i] += (target - sizes[i]) * lerpRate;
+        const diff = target - sizes[i];
+        if (Math.abs(diff) > 0.04) {
+          sizes[i] += diff * lerpRate;
+          anyMoving = true;
+        } else {
+          sizes[i] = target;
+        }
         const px = `${sizes[i].toFixed(2)}px`;
         el.style.width = px;
         el.style.height = px;
+      }
+
+      if (!Number.isFinite(mouseX) && !anyMoving) {
+        isActive = false;
       }
     }
 
@@ -151,64 +174,23 @@
   })();
 
   // =========================================================
-  // SMOOTH CURSOR (MAGIC UI SPRING PHYSICS & ROTATION)
+  // CUSTOM CURSOR (INSTANT 1:1 POINTER TRACKING, MAGIC UI LOOK)
   // =========================================================
   const smoothCursorController = (() => {
     const cursorEl = elements.smoothCursor;
     if (!cursorEl) return null;
 
     const desktopPointerQuery = window.matchMedia('(any-hover: hover) and (any-pointer: fine)');
-
-    function createSpring(initial, config) {
-      return {
-        value: initial,
-        target: initial,
-        velocity: 0,
-        stiffness: config.stiffness,
-        damping: config.damping,
-        mass: config.mass || 1
-      };
-    }
-
-    function stepSpring(spring, dt) {
-      const substeps = Math.max(1, Math.ceil(dt / 0.008));
-      const h = dt / substeps;
-      for (let s = 0; s < substeps; s++) {
-        const force = -spring.stiffness * (spring.value - spring.target) - spring.damping * spring.velocity;
-        spring.velocity += (force / spring.mass) * h;
-        spring.value += spring.velocity * h;
-      }
-      if (
-        Math.abs(spring.value - spring.target) < 0.001 &&
-        Math.abs(spring.velocity) < 0.001
-      ) {
-        spring.value = spring.target;
-        spring.velocity = 0;
-      }
-    }
-
-    const posX = createSpring(0, { damping: 45, stiffness: 400, mass: 1 });
-    const posY = createSpring(0, { damping: 45, stiffness: 400, mass: 1 });
-    const rotation = createSpring(0, { damping: 60, stiffness: 300, mass: 1 });
-    const scale = createSpring(1, { damping: 35, stiffness: 500, mass: 1 });
-
     let isEnabled = false;
     let isVisible = false;
-    let hasMovedOnce = false;
-    let lastMousePos = { x: 0, y: 0 };
-    let lastUpdateTime = performance.now();
-    let previousAngle = 0;
-    let accumulatedRotation = 0;
-    let scaleTimeout = null;
 
     function syncEnabled() {
-      const nextEnabled = desktopPointerQuery.matches && !prefersReducedMotion;
+      const nextEnabled = desktopPointerQuery.matches;
       if (nextEnabled === isEnabled) return;
       isEnabled = nextEnabled;
       document.documentElement.classList.toggle('has-smooth-cursor', isEnabled);
       if (!isEnabled) {
         isVisible = false;
-        hasMovedOnce = false;
         cursorEl.classList.remove('is-visible');
       }
     }
@@ -222,47 +204,7 @@
       'pointermove',
       (e) => {
         if (!isEnabled || e.pointerType === 'touch') return;
-
-        const now = performance.now();
-        const currentPos = { x: e.clientX, y: e.clientY };
-
-        if (!hasMovedOnce) {
-          posX.value = currentPos.x;
-          posX.target = currentPos.x;
-          posY.value = currentPos.y;
-          posY.target = currentPos.y;
-          lastMousePos = currentPos;
-          lastUpdateTime = now;
-          hasMovedOnce = true;
-        } else {
-          const deltaTime = now - lastUpdateTime;
-          if (deltaTime > 0) {
-            const vx = (currentPos.x - lastMousePos.x) / deltaTime;
-            const vy = (currentPos.y - lastMousePos.y) / deltaTime;
-            const speed = Math.hypot(vx, vy);
-
-            if (speed > 0.1) {
-              const currentAngle = Math.atan2(vy, vx) * (180 / Math.PI) + 90;
-              let angleDiff = currentAngle - previousAngle;
-              if (angleDiff > 180) angleDiff -= 360;
-              if (angleDiff < -180) angleDiff += 360;
-              accumulatedRotation += angleDiff;
-              rotation.target = accumulatedRotation;
-              previousAngle = currentAngle;
-
-              scale.target = 0.95;
-              if (scaleTimeout !== null) clearTimeout(scaleTimeout);
-              scaleTimeout = setTimeout(() => {
-                scale.target = 1;
-              }, 150);
-            }
-          }
-          lastMousePos = currentPos;
-          lastUpdateTime = now;
-          posX.target = currentPos.x;
-          posY.target = currentPos.y;
-        }
-
+        cursorEl.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -10%)`;
         if (!isVisible) {
           isVisible = true;
           cursorEl.classList.add('is-visible');
@@ -281,30 +223,37 @@
       cursorEl.classList.remove('is-visible');
     });
 
-    function step(dt) {
-      if (!isEnabled || !hasMovedOnce) return;
-      stepSpring(posX, dt);
-      stepSpring(posY, dt);
-      stepSpring(rotation, dt);
-      stepSpring(scale, dt);
-      cursorEl.style.transform = `translate3d(${posX.value.toFixed(2)}px, ${posY.value.toFixed(2)}px, 0) translate(-50%, -50%) rotate(${rotation.value.toFixed(2)}deg) scale(${scale.value.toFixed(4)})`;
-    }
-
-    return { step };
+    return null;
   })();
+
   let marqueeLeftPeriod = 0;
   let marqueeRightPeriod = 0;
+  let cachedVh = window.innerHeight || 900;
+  let cachedMaxScroll = 0;
+  let cachedHeroHeight = 860;
+  let cachedFooterTop = 0;
+  let cachedFooterHeight = 320;
+  let lastRenderedScroll = -1;
 
-  function measureMarqueePeriods() {
+  function measureLayout() {
+    cachedVh = window.innerHeight || 900;
+    cachedMaxScroll = Math.max(0, document.documentElement.scrollHeight - cachedVh);
+    if (elements.heroSection) {
+      cachedHeroHeight = Math.max(1, elements.heroSection.offsetHeight);
+    }
+    if (elements.footerMonument) {
+      cachedFooterTop = elements.footerMonument.offsetTop;
+      cachedFooterHeight = Math.max(1, elements.footerMonument.offsetHeight);
+    }
     marqueeLeftPeriod = elements.marqueeLeft?.firstElementChild?.getBoundingClientRect().width || 0;
     marqueeRightPeriod = elements.marqueeRight?.firstElementChild?.getBoundingClientRect().width || 0;
   }
 
-  measureMarqueePeriods();
-  window.addEventListener('load', measureMarqueePeriods);
-  window.addEventListener('resize', measureMarqueePeriods);
+  measureLayout();
+  window.addEventListener('load', measureLayout);
+  window.addEventListener('resize', measureLayout, { passive: true });
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(measureMarqueePeriods);
+    document.fonts.ready.then(measureLayout);
   }
 
   function updateMarquee(scrollY, nowMs) {
@@ -325,19 +274,16 @@
       elements.progressiveBlurTop.style.opacity = topOpacity.toFixed(3);
     }
     if (elements.progressiveBlurBottom) {
-      const vh = window.innerHeight || 900;
-      const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
-      const remaining = Math.max(0, maxScroll - scrollY);
-      const bottomOpacity = maxScroll > 80 ? clamp(remaining / 140, 0, 1) : 0;
+      const remaining = Math.max(0, cachedMaxScroll - scrollY);
+      const bottomOpacity = cachedMaxScroll > 80 ? clamp(remaining / 140, 0, 1) : 0;
       elements.progressiveBlurBottom.style.opacity = bottomOpacity.toFixed(3);
     }
   }
 
-  function updateFooterMonument() {
+  function updateFooterMonument(scrollY) {
     if (!elements.footerMonument || !elements.footerWordmark) return;
-    const vh = window.innerHeight || 900;
-    const rect = elements.footerMonument.getBoundingClientRect();
-    const p = clamp((vh - rect.top) / Math.max(1, rect.height * 0.78), 0, 1);
+    const rectTop = cachedFooterTop - scrollY;
+    const p = clamp((cachedVh - rectTop) / Math.max(1, cachedFooterHeight * 0.78), 0, 1);
     elements.footerWordmark.style.transform = `translate3d(0, ${lerp(18, 0, p)}px, 0) scaleX(0.82)`;
     elements.footerWordmark.style.opacity = `${lerp(0.45, 1.0, p)}`;
   }
@@ -348,16 +294,22 @@
 
     currentScroll = window.scrollY;
     const delta = currentScroll - smoothScroll;
-    // Slower, gentler scroll damping for calmer animation
-    const alpha = 1 - Math.exp(-4.2 * dt);
-    smoothScroll = Math.abs(delta) < 0.15 ? currentScroll : smoothScroll + delta * alpha;
+    const alpha = 1 - Math.exp(-5.6 * dt);
+    smoothScroll = Math.abs(delta) < 0.2 ? currentScroll : smoothScroll + delta * alpha;
 
-    updateHeroStage(smoothScroll);
+    if (Math.abs(smoothScroll - lastRenderedScroll) > 0.05) {
+      lastRenderedScroll = smoothScroll;
+      if (smoothScroll <= cachedHeroHeight + 120) {
+        updateHeroStage(smoothScroll);
+      }
+      updateProgressiveBlur(smoothScroll);
+      if (smoothScroll + cachedVh >= cachedFooterTop - 80) {
+        updateFooterMonument(smoothScroll);
+      }
+    }
+
     if (topDockController) topDockController.step(dt);
-    if (smoothCursorController) smoothCursorController.step(dt);
-    updateProgressiveBlur(smoothScroll);
     updateMarquee(smoothScroll, now);
-    updateFooterMonument();
 
     requestAnimationFrame(tick);
   }

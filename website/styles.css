@@ -36,18 +36,24 @@ body {
   overflow-x: clip;
 }
 
+main,
+.site-footer {
+  position: relative;
+  z-index: 2;
+}
+
 .ambient-noise {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 90;
-  opacity: 0.028;
+  opacity: 0.025;
   background-image: radial-gradient(rgba(255, 255, 255, 0.8) 0.55px, transparent 0.55px);
   background-size: 3px 3px;
 }
 
 /* =========================================================
-   PROGRESSIVE BLUR (MAGIC UI 8-LAYER BACKDROP GRADIENT)
+   PROGRESSIVE BLUR (OPTIMIZED 4-LAYER BACKDROP GRADIENT)
    ========================================================= */
 .progressive-blur {
   position: fixed;
@@ -59,7 +65,7 @@ body {
 
 .progressive-blur--top {
   top: 0;
-  height: clamp(76px, 10vh, 96px);
+  height: clamp(72px, 9.5vh, 92px);
   z-index: 75;
   opacity: 0;
   --pb-dir: to top;
@@ -67,7 +73,7 @@ body {
 
 .progressive-blur--bottom {
   bottom: 0;
-  height: clamp(64px, 9.5vh, 96px);
+  height: clamp(60px, 8.5vh, 88px);
   z-index: 65;
   opacity: 1;
   --pb-dir: to bottom;
@@ -77,8 +83,8 @@ body {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 9;
-  background: linear-gradient(var(--pb-dir), transparent 22%, rgba(8, 8, 8, 0.34) 100%);
+  z-index: 5;
+  background: linear-gradient(var(--pb-dir), transparent 24%, rgba(8, 8, 8, 0.36) 100%);
 }
 
 .pb-layer {
@@ -88,70 +94,53 @@ body {
 
 .pb-layer:nth-child(1) {
   z-index: 1;
-  backdrop-filter: blur(0.5px);
-  -webkit-backdrop-filter: blur(0.5px);
-  -webkit-mask-image: linear-gradient(var(--pb-dir), transparent 0%, #000 12.5%, #000 25%, transparent 37.5%);
-  mask-image: linear-gradient(var(--pb-dir), transparent 0%, #000 12.5%, #000 25%, transparent 37.5%);
+  backdrop-filter: blur(1px);
+  -webkit-backdrop-filter: blur(1px);
+  -webkit-mask-image: linear-gradient(var(--pb-dir), transparent 0%, #000 15%, #000 28%, transparent 44%);
+  mask-image: linear-gradient(var(--pb-dir), transparent 0%, #000 15%, #000 28%, transparent 44%);
 }
 
 .pb-layer:nth-child(2) {
   z-index: 2;
-  backdrop-filter: blur(1px);
-  -webkit-backdrop-filter: blur(1px);
-  -webkit-mask-image: linear-gradient(var(--pb-dir), transparent 12.5%, #000 25%, #000 37.5%, transparent 50%);
-  mask-image: linear-gradient(var(--pb-dir), transparent 12.5%, #000 25%, #000 37.5%, transparent 50%);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  -webkit-mask-image: linear-gradient(var(--pb-dir), transparent 20%, #000 38%, #000 54%, transparent 70%);
+  mask-image: linear-gradient(var(--pb-dir), transparent 20%, #000 38%, #000 54%, transparent 70%);
 }
 
 .pb-layer:nth-child(3) {
   z-index: 3;
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
-  -webkit-mask-image: linear-gradient(var(--pb-dir), transparent 25%, #000 37.5%, #000 50%, transparent 62.5%);
-  mask-image: linear-gradient(var(--pb-dir), transparent 25%, #000 37.5%, #000 50%, transparent 62.5%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  -webkit-mask-image: linear-gradient(var(--pb-dir), transparent 46%, #000 64%, #000 80%, transparent 94%);
+  mask-image: linear-gradient(var(--pb-dir), transparent 46%, #000 64%, #000 80%, transparent 94%);
 }
 
 .pb-layer:nth-child(4) {
   z-index: 4;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  -webkit-mask-image: linear-gradient(var(--pb-dir), transparent 37.5%, #000 50%, #000 62.5%, transparent 75%);
-  mask-image: linear-gradient(var(--pb-dir), transparent 37.5%, #000 50%, #000 62.5%, transparent 75%);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  -webkit-mask-image: linear-gradient(var(--pb-dir), transparent 68%, #000 88%, #000 100%);
+  mask-image: linear-gradient(var(--pb-dir), transparent 68%, #000 88%, #000 100%);
 }
 
-.pb-layer:nth-child(5) {
-  z-index: 5;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  -webkit-mask-image: linear-gradient(var(--pb-dir), transparent 50%, #000 62.5%, #000 75%, transparent 87.5%);
-  mask-image: linear-gradient(var(--pb-dir), transparent 50%, #000 62.5%, #000 75%, transparent 87.5%);
-}
-
-.pb-layer:nth-child(6) {
-  z-index: 6;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  -webkit-mask-image: linear-gradient(var(--pb-dir), transparent 62.5%, #000 75%, #000 87.5%, transparent 100%);
-  mask-image: linear-gradient(var(--pb-dir), transparent 62.5%, #000 75%, #000 87.5%, transparent 100%);
-}
-
-.pb-layer:nth-child(7) {
-  z-index: 7;
-  backdrop-filter: blur(32px);
-  -webkit-backdrop-filter: blur(32px);
-  -webkit-mask-image: linear-gradient(var(--pb-dir), transparent 75%, #000 87.5%, #000 100%);
-  mask-image: linear-gradient(var(--pb-dir), transparent 75%, #000 87.5%, #000 100%);
-}
-
-.pb-layer:nth-child(8) {
-  z-index: 8;
-  backdrop-filter: blur(64px);
-  -webkit-backdrop-filter: blur(64px);
-  -webkit-mask-image: linear-gradient(var(--pb-dir), transparent 87.5%, #000 100%);
-  mask-image: linear-gradient(var(--pb-dir), transparent 87.5%, #000 100%);
+@media (max-width: 768px), (hover: none) {
+  .ambient-noise {
+    display: none;
+  }
+  .pb-layer:nth-child(3) {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    -webkit-mask-image: linear-gradient(var(--pb-dir), transparent 54%, #000 78%, #000 100%);
+    mask-image: linear-gradient(var(--pb-dir), transparent 54%, #000 78%, #000 100%);
+  }
+  .pb-layer:nth-child(4) {
+    display: none;
+  }
 }
 
 /* =========================================================
-   SMOOTH CURSOR (MAGIC UI STYLE)
+   CUSTOM CURSOR (MAGIC UI LOOK, ZERO LAG 1:1 TRACKING)
    ========================================================= */
 html.has-smooth-cursor,
 html.has-smooth-cursor * {
@@ -172,8 +161,7 @@ html.has-smooth-cursor select {
   pointer-events: none;
   opacity: 0;
   will-change: transform, opacity;
-  transition: opacity 0.15s ease;
-  transform-origin: center center;
+  transition: opacity 0.12s ease;
 }
 
 .smooth-cursor.is-visible {
@@ -183,7 +171,7 @@ html.has-smooth-cursor select {
 .smooth-cursor svg {
   display: block;
   transform: scale(0.5);
-  transform-origin: center center;
+  transform-origin: 50% 10%;
 }
 
 .container {
@@ -316,50 +304,29 @@ section[id] {
 }
 
 /* =========================================================
-   BLOCK 01: PURE BLACK HERO WITH MAGIC UI METEORS
+   SITE-WIDE MAGIC UI METEORS SHOWER & HERO SECTION
    ========================================================= */
-.hero-stage {
-  position: relative;
-  min-height: 96vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  background: #080808;
-  overflow: hidden;
-  padding: clamp(88px, 11vh, 116px) 0 clamp(76px, 11vh, 120px);
-}
-
-.hero-stage::before {
-  content: "";
-  position: absolute;
+.site-meteors {
+  position: fixed;
   inset: 0;
-  background: radial-gradient(ellipse 68% 52% at 50% 42%, rgba(255, 255, 255, 0.04) 0%, rgba(148, 163, 184, 0.015) 45%, transparent 72%);
+  overflow: hidden;
   pointer-events: none;
   z-index: 1;
 }
 
-.hero-meteors {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 2;
-}
-
-.hero-meteor {
+.site-meteor {
   position: absolute;
   top: -36px;
   width: 2.5px;
   height: 2.5px;
   border-radius: 9999px;
-  background: rgba(212, 212, 216, 0.92);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
+  background: rgba(212, 212, 216, 0.9);
   transform: rotate(var(--angle, 110deg));
-  animation: hero-meteor-fall var(--meteor-duration, 5s) linear var(--meteor-delay, 0s) infinite;
+  animation: site-meteor-fall var(--meteor-duration, 5s) linear var(--meteor-delay, 0s) infinite;
   will-change: transform, opacity;
 }
 
-.hero-meteor::before {
+.site-meteor::before {
   content: "";
   position: absolute;
   top: 50%;
@@ -371,7 +338,7 @@ section[id] {
   pointer-events: none;
 }
 
-@keyframes hero-meteor-fall {
+@keyframes site-meteor-fall {
   0% {
     transform: rotate(var(--angle, 110deg)) translateX(0);
     opacity: 0;
@@ -389,9 +356,29 @@ section[id] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-meteors {
+  .site-meteors {
     display: none;
   }
+}
+
+.hero-stage {
+  position: relative;
+  min-height: 96vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: transparent;
+  overflow: hidden;
+  padding: clamp(78px, 10vh, 108px) 0 clamp(56px, 8vh, 92px);
+}
+
+.hero-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 68% 52% at 50% 42%, rgba(255, 255, 255, 0.04) 0%, rgba(148, 163, 184, 0.015) 45%, transparent 72%);
+  pointer-events: none;
+  z-index: 1;
 }
 
 .hero-shell {
@@ -401,10 +388,12 @@ section[id] {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: clamp(36px, 6vh, 64px);
+  gap: clamp(24px, 4vh, 44px);
 }
 
 .hero-centerpiece {
+  width: 96vw;
+  margin-inline: calc(50% - 48vw);
   margin-block: auto;
   display: flex;
   flex-direction: column;
@@ -416,11 +405,11 @@ section[id] {
 .hero-wordmark {
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
   font-weight: 600;
-  font-size: clamp(4.2rem, 11.5vw, 9.2rem);
-  line-height: 1.02;
-  letter-spacing: -0.04em;
+  font-size: clamp(5.8rem, 29vw, 31rem);
+  line-height: 1.04;
+  letter-spacing: -0.05em;
   text-align: center;
-  padding-inline: 0.08em;
+  padding: 0 0.06em 0.08em;
   background: linear-gradient(180deg, #ffffff 12%, rgba(226, 232, 240, 0.72) 58%, rgba(148, 163, 184, 0.2) 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -487,31 +476,12 @@ section[id] {
   background: rgba(255, 255, 255, 0.14);
 }
 
-.hero-bottom-fade {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 44%;
-  z-index: 2;
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    rgba(8, 8, 8, 0) 0%,
-    rgba(8, 8, 8, 0.16) 28%,
-    rgba(8, 8, 8, 0.48) 54%,
-    rgba(8, 8, 8, 0.84) 78%,
-    #080808 94%,
-    #080808 100%
-  );
-}
-
 /* =========================================================
    BLOCK 02: TEXT LEFT + GREEN ANDROID <-> WHITE APPLE RIGHT
    ========================================================= */
 .pair-section {
   padding: clamp(72px, 10vw, 128px) 0 clamp(68px, 8vw, 112px);
-  background: var(--bg);
+  background: transparent;
 }
 
 .pair-layout {
@@ -748,8 +718,7 @@ section[id] {
   padding: 12px 15px;
   border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.09);
-  background: rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(6px);
+  background: rgba(18, 20, 28, 0.84);
 }
 
 .bento-feed-badge {
