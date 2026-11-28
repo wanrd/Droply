@@ -9,8 +9,6 @@
     heroCenterpiece: document.getElementById('heroCenterpiece'),
     heroWordmark: document.getElementById('heroWordmark'),
     heroBottomBar: document.getElementById('heroBottomBar'),
-    bridgeCard: document.getElementById('interactiveBridgeCard'),
-    bridgeCanvas: document.getElementById('bridgeCanvas'),
     marqueeLeft: document.getElementById('marqueeLeft'),
     marqueeRight: document.getElementById('marqueeRight'),
     footerMonument: document.getElementById('footerMonument'),
@@ -187,152 +185,6 @@
     return { step };
   })();
 
-  // =========================================================
-  // BLOCK 03: DENSE SMALL PURE-BLACK FAST CURSOR-FOLLOWING DOTS
-  // =========================================================
-  const monochromeDotsField = (() => {
-    const canvas = elements.bridgeCanvas;
-    const card = elements.bridgeCard;
-    if (!canvas || !card) return null;
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return null;
-
-    let width = 0;
-    let height = 0;
-    let dpr = 1;
-    const pointer = { x: 0, y: 0, tx: 0, ty: 0, active: false, energy: 0 };
-    const dots = [];
-    const DOT_COUNT = 340;
-
-    function buildDots() {
-      dots.length = 0;
-      const UNIFORM_RADIUS = 2.6;
-      for (let i = 0; i < DOT_COUNT; i++) {
-        const homeX = Math.random() * width;
-        const homeY = Math.random() * height;
-        const followStrength = lerp(0.45, 0.98, Math.random());
-        const orbitOffsetAngle = Math.random() * Math.PI * 2;
-        const orbitRadius = 14 + Math.pow(Math.random(), 0.75) * 145;
-
-        dots.push({
-          homeX,
-          homeY,
-          x: homeX,
-          y: homeY,
-          vx: 0,
-          vy: 0,
-          radius: UNIFORM_RADIUS,
-          followStrength,
-          orbitOffsetAngle,
-          orbitRadius,
-          driftPhase: Math.random() * Math.PI * 2,
-          driftSpeed: 0.95 + Math.random() * 1.1
-        });
-      }
-    }
-
-    function resize() {
-      const rect = card.getBoundingClientRect();
-      width = Math.max(320, Math.round(rect.width));
-      height = Math.max(320, Math.round(rect.height));
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      buildDots();
-      if (!pointer.active) {
-        pointer.x = pointer.tx = width * 0.5;
-        pointer.y = pointer.ty = height * 0.5;
-      }
-    }
-
-    resize();
-    window.addEventListener('resize', resize);
-
-    card.addEventListener('pointerenter', (e) => {
-      const rect = card.getBoundingClientRect();
-      pointer.tx = e.clientX - rect.left;
-      pointer.ty = e.clientY - rect.top;
-      if (!pointer.active) {
-        pointer.x = pointer.tx;
-        pointer.y = pointer.ty;
-      }
-      pointer.active = true;
-    });
-
-    card.addEventListener('pointermove', (e) => {
-      const rect = card.getBoundingClientRect();
-      pointer.tx = e.clientX - rect.left;
-      pointer.ty = e.clientY - rect.top;
-      pointer.active = true;
-    });
-
-    card.addEventListener('pointerleave', () => {
-      pointer.active = false;
-    });
-
-    card.addEventListener('pointerdown', (e) => {
-      const rect = card.getBoundingClientRect();
-      const cx = e.clientX - rect.left;
-      const cy = e.clientY - rect.top;
-      for (const d of dots) {
-        const dx = d.x - cx;
-        const dy = d.y - cy;
-        const dist = Math.max(12, Math.hypot(dx, dy));
-        if (dist < 260) {
-          const impulse = (1 - dist / 260) * 420;
-          d.vx += (dx / dist) * impulse;
-          d.vy += (dy / dist) * impulse;
-        }
-      }
-    });
-
-    function step(timeSec, dt) {
-      if (width <= 0 || height <= 0) return;
-      ctx.clearRect(0, 0, width, height);
-
-      pointer.x += (pointer.tx - pointer.x) * clamp(dt * 22, 0, 1);
-      pointer.y += (pointer.ty - pointer.y) * clamp(dt * 22, 0, 1);
-      pointer.energy += ((pointer.active ? 1 : 0) - pointer.energy) * clamp(dt * 10, 0, 1);
-
-      for (let i = 0; i < dots.length; i++) {
-        const d = dots[i];
-        // Brisk ambient drift
-        const ambientX = d.homeX + Math.cos(timeSec * d.driftSpeed + d.driftPhase) * 18;
-        const ambientY = d.homeY + Math.sin(timeSec * d.driftSpeed * 0.85 + d.driftPhase) * 18;
-
-        // Fast orbital swarm formation following pointer
-        const angle = d.orbitOffsetAngle + timeSec * 0.95 * (i % 2 === 0 ? 1 : -1);
-        const clusterX = pointer.x + Math.cos(angle) * d.orbitRadius;
-        const clusterY = pointer.y + Math.sin(angle) * d.orbitRadius;
-
-        const followWeight = pointer.energy * d.followStrength;
-        const targetX = lerp(ambientX, clusterX, followWeight);
-        const targetY = lerp(ambientY, clusterY, followWeight);
-
-        // Snappy spring response toward target
-        const stiffness = lerp(5.5, 22.0, followWeight);
-        const fx = (targetX - d.x) * stiffness;
-        const fy = (targetY - d.y) * stiffness;
-
-        const damping = Math.pow(0.015, dt);
-        d.vx = (d.vx + fx * dt) * damping;
-        d.vy = (d.vy + fy * dt) * damping;
-        d.x += d.vx * dt;
-        d.y += d.vy * dt;
-
-        // Strictly solid #000000 black dots of identical size
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, d.radius, 0, Math.PI * 2);
-        ctx.fillStyle = '#000000';
-        ctx.fill();
-      }
-    }
-
-    return { step };
-  })();
-
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let marqueeLeftPeriod = 0;
   let marqueeRightPeriod = 0;
@@ -382,7 +234,6 @@
 
     updateHeroStage(smoothScroll);
     if (heroColorField) heroColorField.step(now * 0.001, dt);
-    if (monochromeDotsField) monochromeDotsField.step(now * 0.001, dt);
     updateMarquee(smoothScroll, now);
     updateFooterMonument();
 

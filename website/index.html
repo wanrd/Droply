@@ -36,7 +36,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@600;700&family=Manrope:wght@300;400;500;600;700&family=Unbounded:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=28">
+  <link rel="stylesheet" href="styles.css?v=29">
 </head>
 <body>
   <div class="ambient-noise" aria-hidden="true"></div>
@@ -125,16 +125,208 @@
       </div>
     </section>
 
-    <!-- BLOCK 03: WHITE BACKGROUND + UNIFORM SOLID BLACK CURSOR-FOLLOWING DOTS -->
-    <section id="direct" class="monolith-section">
-      <div class="container-wide">
-        <article class="monolith-card monolith-card--interactive" id="interactiveBridgeCard">
-          <canvas id="bridgeCanvas" class="bridge-canvas" aria-hidden="true"></canvas>
+    <!-- BLOCK 03: MAGIC UI BENTO GRID SHOWCASE -->
+    <section id="direct" class="bento-section" data-reveal>
+      <div class="container">
+        <div class="bento-grid">
+          <!-- Card 1 (1 col): File Marquee — Original quality & nested folders -->
+          <article class="bento-card bento-card--narrow" data-spotlight>
+            <div class="bento-bg bento-bg--marquee" aria-hidden="true">
+              <div class="bento-files-track">
+                <div class="bento-file-pill">
+                  <div class="bento-file-name">IMG_4092.HEIC</div>
+                  <div class="bento-file-desc">Оригинал фото без сжатия · 14.2 МБ</div>
+                </div>
+                <div class="bento-file-pill">
+                  <div class="bento-file-name">Лекции/</div>
+                  <div class="bento-file-desc">Целая папка со структурой · 48 файлов</div>
+                </div>
+                <div class="bento-file-pill">
+                  <div class="bento-file-name">Video_4K.mov</div>
+                  <div class="bento-file-desc">Поток по 256 КБ без лимита · 1.8 ГБ</div>
+                </div>
+                <div class="bento-file-pill">
+                  <div class="bento-file-name">note_1724.txt</div>
+                  <div class="bento-file-desc">Быстрая заметка в буфер обмена</div>
+                </div>
+                <div class="bento-file-pill">
+                  <div class="bento-file-name">Archive.zip</div>
+                  <div class="bento-file-desc">SHA‑256 проверка целостности</div>
+                </div>
+                <!-- Seamless duplicate for continuous marquee -->
+                <div class="bento-file-pill">
+                  <div class="bento-file-name">IMG_4092.HEIC</div>
+                  <div class="bento-file-desc">Оригинал фото без сжатия · 14.2 МБ</div>
+                </div>
+                <div class="bento-file-pill">
+                  <div class="bento-file-name">Лекции/</div>
+                  <div class="bento-file-desc">Целая папка со структурой · 48 файлов</div>
+                </div>
+                <div class="bento-file-pill">
+                  <div class="bento-file-name">Video_4K.mov</div>
+                  <div class="bento-file-desc">Поток по 256 КБ без лимита · 1.8 ГБ</div>
+                </div>
+                <div class="bento-file-pill">
+                  <div class="bento-file-name">note_1724.txt</div>
+                  <div class="bento-file-desc">Быстрая заметка в буфер обмена</div>
+                </div>
+                <div class="bento-file-pill">
+                  <div class="bento-file-name">Archive.zip</div>
+                  <div class="bento-file-desc">SHA‑256 проверка целостности</div>
+                </div>
+              </div>
+            </div>
 
-          <div class="monolith-overlay monolith-overlay--center">
-            <h2 class="monolith-title">Прямой мост<br>по <span class="nowrap">Wi&#8209;Fi</span></h2>
-          </div>
-        </article>
+            <div class="bento-content">
+              <div class="bento-header">
+                <svg class="bento-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                  <line x1="8" y1="13" x2="16" y2="13"/>
+                  <line x1="8" y1="17" x2="13" y2="17"/>
+                </svg>
+                <h3 class="bento-title">Файлы и папки без сжатия</h3>
+                <p class="bento-desc">Передача фото, видео и целых деревьев каталогов потоком 256 КБ в оригинальном качестве.</p>
+              </div>
+              <div class="bento-cta">
+                <a href="#specs" class="bento-cta-link">Подробнее <span>→</span></a>
+              </div>
+            </div>
+            <div class="bento-hover-overlay" aria-hidden="true"></div>
+          </article>
+
+          <!-- Card 2 (2 cols): Animated Activity / Notification Stack -->
+          <article class="bento-card bento-card--wide" data-spotlight>
+            <div class="bento-bg bento-bg--feed" aria-hidden="true">
+              <div class="bento-feed-list">
+                <div class="bento-feed-item">
+                  <span class="bento-feed-badge bento-feed-badge--blue"></span>
+                  <div class="bento-feed-meta">
+                    <div class="bento-feed-title">Получено фото · 16_10.PNG <span class="bento-feed-time">сейчас</span></div>
+                    <div class="bento-feed-sub">Доступен быстрый просмотр с зумом и кнопка проводника</div>
+                  </div>
+                </div>
+                <div class="bento-feed-item">
+                  <span class="bento-feed-badge bento-feed-badge--green"></span>
+                  <div class="bento-feed-meta">
+                    <div class="bento-feed-title">Передача завершена: 48 файлов <span class="bento-feed-time">12 с назад</span></div>
+                    <div class="bento-feed-sub">Контрольные суммы SHA‑256 совпали без потерь</div>
+                  </div>
+                </div>
+                <div class="bento-feed-item">
+                  <span class="bento-feed-badge bento-feed-badge--violet"></span>
+                  <div class="bento-feed-meta">
+                    <div class="bento-feed-title">Текстовая заметка скопирована <span class="bento-feed-time">1 м назад</span></div>
+                    <div class="bento-feed-sub">Готово к вставке на Android и MacBook в один тап</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bento-content">
+              <div class="bento-header">
+                <svg class="bento-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                </svg>
+                <h3 class="bento-title">Быстрый просмотр и уведомления</h3>
+                <p class="bento-desc">Открывайте фото прямо в приложении, переходите в проводник в один тап и следите за статусом в Dock.</p>
+              </div>
+              <div class="bento-cta">
+                <a href="#specs" class="bento-cta-link">Как это устроено <span>→</span></a>
+              </div>
+            </div>
+            <div class="bento-hover-overlay" aria-hidden="true"></div>
+          </article>
+
+          <!-- Card 3 (2 cols): Animated Beam Direct Bridge -->
+          <article class="bento-card bento-card--wide" data-spotlight>
+            <div class="bento-bg bento-bg--beam" aria-hidden="true">
+              <div class="bento-beam-stage">
+                <svg class="bento-beam-svg" viewBox="0 0 600 180" fill="none" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="droplyBeamGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.15"/>
+                      <stop offset="50%" stop-color="#60A5FA" stop-opacity="0.95"/>
+                      <stop offset="100%" stop-color="#3B82F6" stop-opacity="0.15"/>
+                    </linearGradient>
+                  </defs>
+                  <!-- Static faint tracks -->
+                  <path d="M110 38 C 210 38, 220 90, 300 90" stroke="rgba(255,255,255,0.1)" stroke-width="2"/>
+                  <path d="M110 90 L 300 90" stroke="rgba(255,255,255,0.1)" stroke-width="2"/>
+                  <path d="M110 142 C 210 142, 220 90, 300 90" stroke="rgba(255,255,255,0.1)" stroke-width="2"/>
+                  <path d="M300 90 L 490 90" stroke="rgba(255,255,255,0.12)" stroke-width="2.2"/>
+                  <!-- Animated glowing beams -->
+                  <path class="bento-beam-flow" d="M110 38 C 210 38, 220 90, 300 90" stroke="url(#droplyBeamGrad)" stroke-width="2.2" stroke-linecap="round"/>
+                  <path class="bento-beam-flow bento-beam-flow--d1" d="M110 90 L 300 90" stroke="url(#droplyBeamGrad)" stroke-width="2.2" stroke-linecap="round"/>
+                  <path class="bento-beam-flow bento-beam-flow--d2" d="M110 142 C 210 142, 220 90, 300 90" stroke="url(#droplyBeamGrad)" stroke-width="2.2" stroke-linecap="round"/>
+                  <path class="bento-beam-flow bento-beam-flow--out" d="M300 90 L 490 90" stroke="url(#droplyBeamGrad)" stroke-width="2.6" stroke-linecap="round"/>
+                </svg>
+
+                <div class="bento-beam-col bento-beam-col--left">
+                  <div class="bento-node-chip">Android</div>
+                  <div class="bento-node-chip">Wi‑Fi / Хот‑спот</div>
+                  <div class="bento-node-chip">USB‑модем</div>
+                </div>
+
+                <div class="bento-node-hub">
+                  <img src="assets/droply-icon.png?v=2" alt="" class="bento-hub-logo" width="44" height="44">
+                </div>
+
+                <div class="bento-beam-col bento-beam-col--right">
+                  <div class="bento-node-chip bento-node-chip--mac">MacBook</div>
+                  <div class="bento-crypto-tag">AES‑256‑GCM</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bento-content">
+              <div class="bento-header">
+                <svg class="bento-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+                  <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+                  <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+                  <circle cx="12" cy="20" r="1.2" fill="currentColor"/>
+                </svg>
+                <h3 class="bento-title">Прямой мост по Wi‑Fi и USB</h3>
+                <p class="bento-desc">Сканируйте QR за секунду — файлы идут напрямую между Android и MacBook без облаков и серверов.</p>
+              </div>
+              <div class="bento-cta">
+                <a href="#download" class="bento-cta-link">Скачать приложение <span>→</span></a>
+              </div>
+            </div>
+            <div class="bento-hover-overlay" aria-hidden="true"></div>
+          </article>
+
+          <!-- Card 4 (1 col): Consent / Security Widget -->
+          <article class="bento-card bento-card--narrow" data-spotlight>
+            <div class="bento-bg bento-bg--guard" aria-hidden="true">
+              <div class="bento-guard-card">
+                <div class="bento-guard-eyebrow">Подтверждение приёма</div>
+                <div class="bento-guard-text">Принять «Фото_отпуск» (14 шт., 128 МБ)?</div>
+                <div class="bento-guard-actions">
+                  <span class="bento-guard-btn bento-guard-btn--accept">Да</span>
+                  <span class="bento-guard-btn bento-guard-btn--decline">Нет</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bento-content">
+              <div class="bento-header">
+                <svg class="bento-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  <polyline points="9 12 11 14 15 10"/>
+                </svg>
+                <h3 class="bento-title">Согласие до записи</h3>
+                <p class="bento-desc">Запрос при подключении и подтверждение каждой партии — случайные файлы не попадут на диск.</p>
+              </div>
+              <div class="bento-cta">
+                <a href="#download" class="bento-cta-link">Установить Droply <span>→</span></a>
+              </div>
+            </div>
+            <div class="bento-hover-overlay" aria-hidden="true"></div>
+          </article>
+        </div>
       </div>
     </section>
 
@@ -265,6 +457,6 @@
     <div class="footer-bottom-shadow" aria-hidden="true"></div>
   </footer>
 
-  <script src="app.js?v=28" defer></script>
+  <script src="app.js?v=29" defer></script>
 </body>
 </html>
