@@ -5,7 +5,7 @@
 
   const elements = {
     heroSection: document.getElementById('hero'),
-    heroColorCanvas: document.getElementById('heroColorCanvas'),
+    heroMeteors: document.getElementById('heroMeteors'),
     heroCenterpiece: document.getElementById('heroCenterpiece'),
     heroWordmark: document.getElementById('heroWordmark'),
     heroBottomBar: document.getElementById('heroBottomBar'),
@@ -58,10 +58,6 @@
       elements.heroCenterpiece.style.opacity = `${clamp(1 - ease * 0.72, 0.28, 1).toFixed(3)}`;
     }
 
-    if (elements.heroWordmark) {
-      elements.heroWordmark.style.letterSpacing = `${lerp(-0.04, 0.04, ease).toFixed(3)}em`;
-    }
-
     if (elements.heroBottomBar) {
       elements.heroBottomBar.style.transform = `translate3d(0, ${lerp(0, -18, ease).toFixed(1)}px, 0)`;
       elements.heroBottomBar.style.opacity = `${clamp(1 - ease * 0.9, 0.1, 1).toFixed(3)}`;
@@ -69,124 +65,36 @@
   }
 
   // =========================================================
-  // HERO LIVELY BLUE & WHITE WANDERING LUMINOUS FIELD
+  // HERO MAGIC UI METEORS SHOWER
   // =========================================================
-  const heroColorField = (() => {
-    const canvas = elements.heroColorCanvas;
-    const section = elements.heroSection;
-    if (!canvas || !section) return null;
+  (() => {
+    const container = elements.heroMeteors;
+    if (!container) return;
 
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return null;
+    const METEOR_COUNT = 32;
+    const fragment = document.createDocumentFragment();
 
-    let width = 0;
-    let height = 0;
-    const look = { x: 0, y: 0, tx: 0, ty: 0 };
+    for (let i = 0; i < METEOR_COUNT; i++) {
+      const meteor = document.createElement('span');
+      meteor.className = 'hero-meteor';
 
-    // Shades of blue + luminous ice/white orbs with broad Gaussian diffusion
-    const orbs = [
-      {
-        fx: 0.44,
-        fy: 0.34,
-        px: 0.3,
-        py: 1.1,
-        pulseFreq: 1.35,
-        radiusFactor: 0.56,
-        rgb: [22, 92, 255], // deep cobalt blue
-        alpha: 0.48
-      },
-      {
-        fx: 0.36,
-        fy: 0.48,
-        px: 2.1,
-        py: 0.4,
-        pulseFreq: 1.75,
-        radiusFactor: 0.50,
-        rgb: [72, 174, 255], // electric azure blue
-        alpha: 0.40
-      },
-      {
-        fx: 0.52,
-        fy: 0.39,
-        px: 4.2,
-        py: 2.6,
-        pulseFreq: 1.55,
-        radiusFactor: 0.46,
-        rgb: [196, 226, 255], // cool ice-white tint
-        alpha: 0.26
-      },
-      {
-        fx: 0.62,
-        fy: 0.46,
-        px: 1.4,
-        py: 3.9,
-        pulseFreq: 2.05,
-        radiusFactor: 0.36,
-        rgb: [255, 255, 255], // pure soft white light
-        alpha: 0.22
-      }
-    ];
+      // Spread evenly across viewport + slight right overshoot for diagonal fall
+      const baseLeft = ((i + 0.5) / METEOR_COUNT) * 118;
+      const jitterLeft = (Math.random() - 0.5) * (110 / METEOR_COUNT);
+      const duration = 2.8 + Math.random() * 4.4;
+      const delay = -(Math.random() * duration);
+      const tailLen = 48 + Math.random() * 34;
 
-    section.addEventListener('pointermove', (e) => {
-      const rect = section.getBoundingClientRect();
-      look.tx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 140;
-      look.ty = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 90;
-    });
+      meteor.style.left = `${(baseLeft + jitterLeft).toFixed(2)}%`;
+      meteor.style.setProperty('--angle', '110deg');
+      meteor.style.setProperty('--meteor-duration', `${duration.toFixed(2)}s`);
+      meteor.style.setProperty('--meteor-delay', `${delay.toFixed(2)}s`);
+      meteor.style.setProperty('--meteor-tail', `${tailLen.toFixed(0)}px`);
 
-    section.addEventListener('pointerleave', () => {
-      look.tx = 0;
-      look.ty = 0;
-    });
-
-    function resize() {
-      const rect = section.getBoundingClientRect();
-      width = Math.max(320, Math.round(rect.width));
-      height = Math.max(320, Math.round(rect.height));
-      canvas.width = Math.round(width * 0.5);
-      canvas.height = Math.round(height * 0.5);
-      ctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
+      fragment.appendChild(meteor);
     }
 
-    resize();
-    window.addEventListener('resize', resize);
-
-    function step(timeSec, dt) {
-      if (width <= 0 || height <= 0) return;
-      look.x += (look.tx - look.x) * clamp(dt * 4, 0, 1);
-      look.y += (look.ty - look.y) * clamp(dt * 4, 0, 1);
-
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.clearRect(0, 0, width, height);
-
-      ctx.globalCompositeOperation = 'lighter';
-      const baseDim = Math.max(width, height);
-
-      for (let i = 0; i < orbs.length; i++) {
-        const o = orbs[i];
-        const wanderX = Math.sin(timeSec * o.fx + o.px) * 0.36 + Math.cos(timeSec * 0.29 + i) * 0.08;
-        const wanderY = Math.cos(timeSec * o.fy + o.py) * 0.22 + Math.sin(timeSec * 0.33 + i) * 0.05;
-        const cx = width * (0.5 + wanderX) + look.x * (0.45 + i * 0.16);
-        const cy = height * (0.40 + wanderY) + look.y * (0.35 + i * 0.12);
-
-        const breath = 1 + 0.15 * Math.sin(timeSec * o.pulseFreq + o.px);
-        const r = baseDim * o.radiusFactor * breath;
-
-        const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-        const [red, green, blue] = o.rgb;
-        const stops = 10;
-        for (let s = 0; s <= stops; s++) {
-          const t = s / stops;
-          // Smooth Gaussian decay avoids visible gradient inflection rings
-          const weight = s === stops ? 0 : Math.exp(-t * t * 4.4);
-          grad.addColorStop(t, `rgba(${red}, ${green}, ${blue}, ${(o.alpha * weight).toFixed(4)})`);
-        }
-
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, width, height);
-      }
-    }
-
-    return { step };
+    container.appendChild(fragment);
   })();
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -445,7 +353,6 @@
     smoothScroll = Math.abs(delta) < 0.15 ? currentScroll : smoothScroll + delta * alpha;
 
     updateHeroStage(smoothScroll);
-    if (heroColorField) heroColorField.step(now * 0.001, dt);
     if (topDockController) topDockController.step(dt);
     if (smoothCursorController) smoothCursorController.step(dt);
     updateProgressiveBlur(smoothScroll);

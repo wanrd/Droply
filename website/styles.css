@@ -316,7 +316,7 @@ section[id] {
 }
 
 /* =========================================================
-   BLOCK 01: PURE BLACK HERO WITH WANDERING COLOR
+   BLOCK 01: PURE BLACK HERO WITH MAGIC UI METEORS
    ========================================================= */
 .hero-stage {
   position: relative;
@@ -325,41 +325,73 @@ section[id] {
   flex-direction: column;
   justify-content: space-between;
   background: #080808;
-  overflow-x: clip;
-  overflow-y: visible;
+  overflow: hidden;
   padding: clamp(88px, 11vh, 116px) 0 clamp(76px, 11vh, 120px);
 }
 
-.hero-color-canvas {
+.hero-stage::before {
+  content: "";
   position: absolute;
-  top: -80px;
-  left: -80px;
-  width: calc(100% + 160px);
-  height: calc(100% + 40px);
-  display: block;
+  inset: 0;
+  background: radial-gradient(ellipse 68% 52% at 50% 42%, rgba(255, 255, 255, 0.04) 0%, rgba(148, 163, 184, 0.015) 45%, transparent 72%);
   pointer-events: none;
-  filter: blur(56px);
-  -webkit-filter: blur(56px);
-  mask-image: linear-gradient(
-    to bottom,
-    #000 0%,
-    #000 38%,
-    rgba(0, 0, 0, 0.72) 56%,
-    rgba(0, 0, 0, 0.34) 72%,
-    rgba(0, 0, 0, 0.08) 85%,
-    transparent 94%
-  );
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    #000 0%,
-    #000 38%,
-    rgba(0, 0, 0, 0.72) 56%,
-    rgba(0, 0, 0, 0.34) 72%,
-    rgba(0, 0, 0, 0.08) 85%,
-    transparent 94%
-  );
-  transform: translateZ(0);
   z-index: 1;
+}
+
+.hero-meteors {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.hero-meteor {
+  position: absolute;
+  top: -36px;
+  width: 2.5px;
+  height: 2.5px;
+  border-radius: 9999px;
+  background: rgba(212, 212, 216, 0.92);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
+  transform: rotate(var(--angle, 110deg));
+  animation: hero-meteor-fall var(--meteor-duration, 5s) linear var(--meteor-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.hero-meteor::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: var(--meteor-tail, 62px);
+  height: 1px;
+  transform: translateY(-50%);
+  background: linear-gradient(to left, rgba(161, 161, 170, 0.85), transparent);
+  pointer-events: none;
+}
+
+@keyframes hero-meteor-fall {
+  0% {
+    transform: rotate(var(--angle, 110deg)) translateX(0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  72% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--angle, 110deg)) translateX(118vh);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-meteors {
+    display: none;
+  }
 }
 
 .hero-shell {
@@ -382,16 +414,20 @@ section[id] {
 }
 
 .hero-wordmark {
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: clamp(3.6rem, 13.8vw, 12.6rem);
-  line-height: 0.88;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+  font-weight: 600;
+  font-size: clamp(4.2rem, 11.5vw, 9.2rem);
+  line-height: 1.02;
   letter-spacing: -0.04em;
   text-align: center;
-  color: #ffffff;
-  text-shadow: 0 12px 54px rgba(0, 0, 0, 0.72);
+  padding-inline: 0.08em;
+  background: linear-gradient(180deg, #ffffff 12%, rgba(226, 232, 240, 0.72) 58%, rgba(148, 163, 184, 0.2) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
   user-select: none;
-  will-change: letter-spacing, transform, opacity;
+  will-change: transform, opacity;
 }
 
 .hero-bottom-bar {
