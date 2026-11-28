@@ -36,6 +36,40 @@
   );
   document.querySelectorAll('[data-reveal]').forEach((el) => revealObserver.observe(el));
 
+  // Magic UI TextAnimate ("blurInUp" by character)
+  const textAnimateEls = document.querySelectorAll('[data-text-animate]');
+  if (textAnimateEls.length) {
+    textAnimateEls.forEach((el) => {
+      const text = el.textContent || '';
+      el.setAttribute('aria-label', text);
+      el.setAttribute('data-ta-ready', '1');
+      el.textContent = '';
+      const frag = document.createDocumentFragment();
+      Array.from(text).forEach((ch, idx) => {
+        const span = document.createElement('span');
+        span.className = 'ta-char';
+        span.style.setProperty('--ta-i', String(idx));
+        span.setAttribute('aria-hidden', 'true');
+        span.textContent = ch;
+        frag.appendChild(span);
+      });
+      el.appendChild(frag);
+    });
+
+    const textAnimObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-animated');
+            textAnimObserver.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.2 }
+    );
+    textAnimateEls.forEach((el) => textAnimObserver.observe(el));
+  }
+
   document.querySelectorAll('[data-spotlight]').forEach((row) => {
     row.addEventListener('pointermove', (e) => {
       const rect = row.getBoundingClientRect();
