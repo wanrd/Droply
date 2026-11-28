@@ -46,6 +46,42 @@ body {
   background-size: 3px 3px;
 }
 
+/* =========================================================
+   SMOOTH CURSOR (MAGIC UI STYLE)
+   ========================================================= */
+html.has-smooth-cursor,
+html.has-smooth-cursor * {
+  cursor: none !important;
+}
+
+html.has-smooth-cursor input,
+html.has-smooth-cursor textarea,
+html.has-smooth-cursor select {
+  cursor: text !important;
+}
+
+.smooth-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 0.15s ease;
+  transform-origin: center center;
+}
+
+.smooth-cursor.is-visible {
+  opacity: 1;
+}
+
+.smooth-cursor svg {
+  display: block;
+  transform: scale(0.5);
+  transform-origin: center center;
+}
+
 .container {
   width: min(92vw, 1140px);
   margin-inline: auto;

@@ -10,6 +10,7 @@
     heroWordmark: document.getElementById('heroWordmark'),
     heroBottomBar: document.getElementById('heroBottomBar'),
     topDock: document.getElementById('topDock'),
+    smoothCursor: document.getElementById('smoothCursor'),
     marqueeLeft: document.getElementById('marqueeLeft'),
     marqueeRight: document.getElementById('marqueeRight'),
     footerMonument: document.getElementById('footerMonument'),
@@ -238,6 +239,149 @@
 
     return { step };
   })();
+
+  // =========================================================
+  // SMOOTH CURSOR (MAGIC UI SPRING PHYSICS & ROTATION)
+  // =========================================================
+  const smoothCursorController = (() => {
+    const cursorEl = elements.smoothCursor;
+    if (!cursorEl) return null;
+
+    const desktopPointerQuery = window.matchMedia('(any-hover: hover) and (any-pointer: fine)');
+
+    function createSpring(initial, config) {
+      return {
+        value: initial,
+        target: initial,
+        velocity: 0,
+        stiffness: config.stiffness,
+        damping: config.damping,
+        mass: config.mass || 1
+      };
+    }
+
+    function stepSpring(spring, dt) {
+      const substeps = Math.max(1, Math.ceil(dt / 0.008));
+      const h = dt / substeps;
+      for (let s = 0; s < substeps; s++) {
+        const force = -spring.stiffness * (spring.value - spring.target) - spring.damping * spring.velocity;
+        spring.velocity += (force / spring.mass) * h;
+        spring.value += spring.velocity * h;
+      }
+      if (
+        Math.abs(spring.value - spring.target) < 0.001 &&
+        Math.abs(spring.velocity) < 0.001
+      ) {
+        spring.value = spring.target;
+        spring.velocity = 0;
+      }
+    }
+
+    const posX = createSpring(0, { damping: 45, stiffness: 400, mass: 1 });
+    const posY = createSpring(0, { damping: 45, stiffness: 400, mass: 1 });
+    const rotation = createSpring(0, { damping: 60, stiffness: 300, mass: 1 });
+    const scale = createSpring(1, { damping: 35, stiffness: 500, mass: 1 });
+
+    let isEnabled = false;
+    let isVisible = false;
+    let hasMovedOnce = false;
+    let lastMousePos = { x: 0, y: 0 };
+    let lastUpdateTime = performance.now();
+    let previousAngle = 0;
+    let accumulatedRotation = 0;
+    let scaleTimeout = null;
+
+    function syncEnabled() {
+      const nextEnabled = desktopPointerQuery.matches && !prefersReducedMotion;
+      if (nextEnabled === isEnabled) return;
+      isEnabled = nextEnabled;
+      document.documentElement.classList.toggle('has-smooth-cursor', isEnabled);
+      if (!isEnabled) {
+        isVisible = false;
+        hasMovedOnce = false;
+        cursorEl.classList.remove('is-visible');
+      }
+    }
+
+    syncEnabled();
+    if (desktopPointerQuery.addEventListener) {
+      desktopPointerQuery.addEventListener('change', syncEnabled);
+    }
+
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        if (!isEnabled || e.pointerType === 'touch') return;
+
+        const now = performance.now();
+        const currentPos = { x: e.clientX, y: e.clientY };
+
+        if (!hasMovedOnce) {
+          posX.value = currentPos.x;
+          posX.target = currentPos.x;
+          posY.value = currentPos.y;
+          posY.target = currentPos.y;
+          lastMousePos = currentPos;
+          lastUpdateTime = now;
+          hasMovedOnce = true;
+        } else {
+          const deltaTime = now - lastUpdateTime;
+          if (deltaTime > 0) {
+            const vx = (currentPos.x - lastMousePos.x) / deltaTime;
+            const vy = (currentPos.y - lastMousePos.y) / deltaTime;
+            const speed = Math.hypot(vx, vy);
+
+            if (speed > 0.1) {
+              const currentAngle = Math.atan2(vy, vx) * (180 / Math.PI) + 90;
+              let angleDiff = currentAngle - previousAngle;
+              if (angleDiff > 180) angleDiff -= 360;
+              if (angleDiff < -180) angleDiff += 360;
+              accumulatedRotation += angleDiff;
+              rotation.target = accumulatedRotation;
+              previousAngle = currentAngle;
+
+              scale.target = 0.95;
+              if (scaleTimeout !== null) clearTimeout(scaleTimeout);
+              scaleTimeout = setTimeout(() => {
+                scale.target = 1;
+              }, 150);
+            }
+          }
+          lastMousePos = currentPos;
+          lastUpdateTime = now;
+          posX.target = currentPos.x;
+          posY.target = currentPos.y;
+        }
+
+        if (!isVisible) {
+          isVisible = true;
+          cursorEl.classList.add('is-visible');
+        }
+      },
+      { passive: true }
+    );
+
+    document.addEventListener('pointerleave', () => {
+      isVisible = false;
+      cursorEl.classList.remove('is-visible');
+    });
+
+    window.addEventListener('blur', () => {
+      isVisible = false;
+      cursorEl.classList.remove('is-visible');
+    });
+
+    function step(dt) {
+      if (!isEnabled || !hasMovedOnce) return;
+      stepSpring(posX, dt);
+      stepSpring(posY, dt);
+      stepSpring(rotation, dt);
+      stepSpring(scale, dt);
+      cursorEl.style.transform = `translate3d(${posX.value.toFixed(2)}px, ${posY.value.toFixed(2)}px, 0) translate(-50%, -50%) rotate(${rotation.value.toFixed(2)}deg) scale(${scale.value.toFixed(4)})`;
+    }
+
+    return { step };
+  })();
   let marqueeLeftPeriod = 0;
   let marqueeRightPeriod = 0;
 
@@ -287,6 +431,7 @@
     updateHeroStage(smoothScroll);
     if (heroColorField) heroColorField.step(now * 0.001, dt);
     if (topDockController) topDockController.step(dt);
+    if (smoothCursorController) smoothCursorController.step(dt);
     updateMarquee(smoothScroll, now);
     updateFooterMonument();
 
