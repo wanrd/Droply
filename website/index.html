@@ -36,10 +36,32 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@600;700&family=Manrope:wght@300;400;500;600;700&family=Unbounded:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=32">
+  <link rel="stylesheet" href="styles.css?v=33">
 </head>
 <body>
   <div class="ambient-noise" aria-hidden="true"></div>
+
+  <!-- PROGRESSIVE BLUR VIEWPORT EDGES (MAGIC UI STYLE) -->
+  <div class="progressive-blur progressive-blur--top" id="progressiveBlurTop" aria-hidden="true">
+    <span class="pb-layer"></span>
+    <span class="pb-layer"></span>
+    <span class="pb-layer"></span>
+    <span class="pb-layer"></span>
+    <span class="pb-layer"></span>
+    <span class="pb-layer"></span>
+    <span class="pb-layer"></span>
+    <span class="pb-layer"></span>
+  </div>
+  <div class="progressive-blur progressive-blur--bottom" id="progressiveBlurBottom" aria-hidden="true">
+    <span class="pb-layer"></span>
+    <span class="pb-layer"></span>
+    <span class="pb-layer"></span>
+    <span class="pb-layer"></span>
+    <span class="pb-layer"></span>
+    <span class="pb-layer"></span>
+    <span class="pb-layer"></span>
+    <span class="pb-layer"></span>
+  </div>
 
   <!-- SMOOTH CURSOR (MAGIC UI STYLE) -->
   <div class="smooth-cursor" id="smoothCursor" aria-hidden="true">
@@ -556,6 +578,6 @@
     <div class="footer-bottom-shadow" aria-hidden="true"></div>
   </footer>
 
-  <script src="app.js?v=32" defer></script>
+  <script src="app.js?v=33" defer></script>
 </body>
 </html>

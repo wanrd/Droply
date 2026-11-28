@@ -47,6 +47,110 @@ body {
 }
 
 /* =========================================================
+   PROGRESSIVE BLUR (MAGIC UI 8-LAYER BACKDROP GRADIENT)
+   ========================================================= */
+.progressive-blur {
+  position: fixed;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.progressive-blur--top {
+  top: 0;
+  height: clamp(76px, 10vh, 96px);
+  z-index: 75;
+  opacity: 0;
+  --pb-dir: to top;
+}
+
+.progressive-blur--bottom {
+  bottom: 0;
+  height: clamp(64px, 9.5vh, 96px);
+  z-index: 65;
+  opacity: 1;
+  --pb-dir: to bottom;
+}
+
+.progressive-blur::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  background: linear-gradient(var(--pb-dir), transparent 22%, rgba(8, 8, 8, 0.34) 100%);
+}
+
+.pb-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.pb-layer:nth-child(1) {
+  z-index: 1;
+  backdrop-filter: blur(0.5px);
+  -webkit-backdrop-filter: blur(0.5px);
+  -webkit-mask-image: linear-gradient(var(--pb-dir), transparent 0%, #000 12.5%, #000 25%, transparent 37.5%);
+  mask-image: linear-gradient(var(--pb-dir), transparent 0%, #000 12.5%, #000 25%, transparent 37.5%);
+}
+
+.pb-layer:nth-child(2) {
+  z-index: 2;
+  backdrop-filter: blur(1px);
+  -webkit-backdrop-filter: blur(1px);
+  -webkit-mask-image: linear-gradient(var(--pb-dir), transparent 12.5%, #000 25%, #000 37.5%, transparent 50%);
+  mask-image: linear-gradient(var(--pb-dir), transparent 12.5%, #000 25%, #000 37.5%, transparent 50%);
+}
+
+.pb-layer:nth-child(3) {
+  z-index: 3;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  -webkit-mask-image: linear-gradient(var(--pb-dir), transparent 25%, #000 37.5%, #000 50%, transparent 62.5%);
+  mask-image: linear-gradient(var(--pb-dir), transparent 25%, #000 37.5%, #000 50%, transparent 62.5%);
+}
+
+.pb-layer:nth-child(4) {
+  z-index: 4;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  -webkit-mask-image: linear-gradient(var(--pb-dir), transparent 37.5%, #000 50%, #000 62.5%, transparent 75%);
+  mask-image: linear-gradient(var(--pb-dir), transparent 37.5%, #000 50%, #000 62.5%, transparent 75%);
+}
+
+.pb-layer:nth-child(5) {
+  z-index: 5;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  -webkit-mask-image: linear-gradient(var(--pb-dir), transparent 50%, #000 62.5%, #000 75%, transparent 87.5%);
+  mask-image: linear-gradient(var(--pb-dir), transparent 50%, #000 62.5%, #000 75%, transparent 87.5%);
+}
+
+.pb-layer:nth-child(6) {
+  z-index: 6;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  -webkit-mask-image: linear-gradient(var(--pb-dir), transparent 62.5%, #000 75%, #000 87.5%, transparent 100%);
+  mask-image: linear-gradient(var(--pb-dir), transparent 62.5%, #000 75%, #000 87.5%, transparent 100%);
+}
+
+.pb-layer:nth-child(7) {
+  z-index: 7;
+  backdrop-filter: blur(32px);
+  -webkit-backdrop-filter: blur(32px);
+  -webkit-mask-image: linear-gradient(var(--pb-dir), transparent 75%, #000 87.5%, #000 100%);
+  mask-image: linear-gradient(var(--pb-dir), transparent 75%, #000 87.5%, #000 100%);
+}
+
+.pb-layer:nth-child(8) {
+  z-index: 8;
+  backdrop-filter: blur(64px);
+  -webkit-backdrop-filter: blur(64px);
+  -webkit-mask-image: linear-gradient(var(--pb-dir), transparent 87.5%, #000 100%);
+  mask-image: linear-gradient(var(--pb-dir), transparent 87.5%, #000 100%);
+}
+
+/* =========================================================
    SMOOTH CURSOR (MAGIC UI STYLE)
    ========================================================= */
 html.has-smooth-cursor,

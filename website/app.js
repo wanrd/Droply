@@ -11,6 +11,8 @@
     heroBottomBar: document.getElementById('heroBottomBar'),
     topDock: document.getElementById('topDock'),
     smoothCursor: document.getElementById('smoothCursor'),
+    progressiveBlurTop: document.getElementById('progressiveBlurTop'),
+    progressiveBlurBottom: document.getElementById('progressiveBlurBottom'),
     marqueeLeft: document.getElementById('marqueeLeft'),
     marqueeRight: document.getElementById('marqueeRight'),
     footerMonument: document.getElementById('footerMonument'),
@@ -409,6 +411,20 @@
     }
   }
 
+  function updateProgressiveBlur(scrollY) {
+    if (elements.progressiveBlurTop) {
+      const topOpacity = clamp(scrollY / 80, 0, 1);
+      elements.progressiveBlurTop.style.opacity = topOpacity.toFixed(3);
+    }
+    if (elements.progressiveBlurBottom) {
+      const vh = window.innerHeight || 900;
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
+      const remaining = Math.max(0, maxScroll - scrollY);
+      const bottomOpacity = maxScroll > 80 ? clamp(remaining / 140, 0, 1) : 0;
+      elements.progressiveBlurBottom.style.opacity = bottomOpacity.toFixed(3);
+    }
+  }
+
   function updateFooterMonument() {
     if (!elements.footerMonument || !elements.footerWordmark) return;
     const vh = window.innerHeight || 900;
@@ -432,6 +448,7 @@
     if (heroColorField) heroColorField.step(now * 0.001, dt);
     if (topDockController) topDockController.step(dt);
     if (smoothCursorController) smoothCursorController.step(dt);
+    updateProgressiveBlur(smoothScroll);
     updateMarquee(smoothScroll, now);
     updateFooterMonument();
 
