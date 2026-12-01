@@ -30,13 +30,26 @@
       el.setAttribute('data-ta-ready', '1');
       el.textContent = '';
       const frag = document.createDocumentFragment();
-      Array.from(text).forEach((ch, idx) => {
-        const span = document.createElement('span');
-        span.className = 'ta-char';
-        span.style.setProperty('--ta-i', String(idx));
-        span.setAttribute('aria-hidden', 'true');
-        span.textContent = ch;
-        frag.appendChild(span);
+      let charIdx = 0;
+      text.split(/(\s+)/).forEach((token) => {
+        if (!token) return;
+        if (/^\s+$/.test(token)) {
+          frag.appendChild(document.createTextNode(token));
+          charIdx += token.length;
+          return;
+        }
+        const wordWrap = document.createElement('span');
+        wordWrap.style.display = 'inline-block';
+        wordWrap.style.whiteSpace = 'nowrap';
+        wordWrap.setAttribute('aria-hidden', 'true');
+        Array.from(token).forEach((ch) => {
+          const span = document.createElement('span');
+          span.className = 'ta-char';
+          span.style.setProperty('--ta-i', String(charIdx++));
+          span.textContent = ch;
+          wordWrap.appendChild(span);
+        });
+        frag.appendChild(wordWrap);
       });
       el.appendChild(frag);
     });

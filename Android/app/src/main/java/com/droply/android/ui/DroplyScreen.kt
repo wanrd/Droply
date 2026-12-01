@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -57,6 +58,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -90,6 +92,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInRoot
@@ -848,7 +851,7 @@ private fun TopHeaderBar(
                         Icon(
                             imageVector = MacIcons.Gear,
                             contentDescription = "Настройки",
-                            tint = MaterialTheme.colorScheme.onSurface,
+                            tint = if (isDarkTheme) Color.White else Color.Black,
                             modifier = Modifier.size(19.dp)
                         )
                     }
@@ -935,68 +938,149 @@ private fun FrostedGlassPillButton(
 }
 
 @Composable
-private fun SettingsRowCard(
+private fun SettingsGroupSection(
+    title: String,
+    isDarkTheme: Boolean,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val fill = if (isDarkTheme) Color.White.copy(alpha = 0.048f) else Color.Black.copy(alpha = 0.028f)
+    val stroke = if (isDarkTheme) Color.White.copy(alpha = 0.085f) else Color.Black.copy(alpha = 0.06f)
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 4.dp)
+        )
+        Surface(
+            shape = RoundedCornerShape(15.dp),
+            color = fill,
+            border = BorderStroke(0.8.dp, stroke),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                content = content
+            )
+        }
+    }
+}
+
+@Composable
+private fun SettingsGroupDivider(isDarkTheme: Boolean) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 46.dp)
+            .height(0.75.dp)
+            .background(if (isDarkTheme) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.06f))
+    )
+}
+
+@Composable
+private fun SettingsGroupRow(
     icon: ImageVector,
+    isDarkTheme: Boolean,
     title: String,
     subtitle: String? = null,
     subtitleAccent: Boolean = false,
     control: @Composable () -> Unit
 ) {
+    val iconInk = if (isDarkTheme) Color.White else Color.Black
     val accent = MaterialTheme.colorScheme.primary
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        border = BorderStroke(0.9.dp, MaterialTheme.colorScheme.outline),
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .defaultMinSize(minHeight = 68.dp)
+            .defaultMinSize(minHeight = 52.dp)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 13.dp, vertical = 11.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(11.dp)
+        Box(
+            modifier = Modifier.size(20.dp),
+            contentAlignment = Alignment.Center
         ) {
-            Box(
-                modifier = Modifier
-                    .size(32.dp)
-                    .clip(RoundedCornerShape(9.dp))
-                    .background(accent.copy(alpha = 0.16f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = accent,
-                    modifier = Modifier.size(16.dp)
-                )
-            }
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = iconInk,
+                modifier = Modifier.size(16.dp)
+            )
+        }
 
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(1.dp)
-            ) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(1.dp)
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (subtitle != null) {
                 Text(
-                    text = title,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (subtitleAccent) accent else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                if (subtitle != null) {
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (subtitleAccent) accent else MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
             }
+        }
 
-            control()
+        control()
+    }
+}
+
+@Composable
+private fun SettingsThemeSegmentButton(
+    icon: ImageVector,
+    label: String,
+    active: Boolean,
+    isDarkTheme: Boolean,
+    onClick: () -> Unit
+) {
+    val activeBg = if (active) {
+        if (isDarkTheme) Color.White.copy(alpha = 0.14f) else Color.White
+    } else {
+        Color.Transparent
+    }
+    val contentTint = if (active) {
+        if (isDarkTheme) Color.White else Color.Black
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = activeBg,
+        shadowElevation = if (active && !isDarkTheme) 1.5.dp else 0.dp
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = contentTint,
+                modifier = Modifier.size(12.dp)
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                color = contentTint,
+                maxLines = 1
+            )
         }
     }
 }
@@ -1021,6 +1105,9 @@ private fun SettingsSheetOverlay(
     onDismiss: () -> Unit
 ) {
     var nameDraft by remember(deviceName) { mutableStateOf(deviceName) }
+    val iconInk = if (isDarkTheme) Color.White else Color.Black
+    val controlTrackBg = if (isDarkTheme) Color.White.copy(alpha = 0.065f) else Color.Black.copy(alpha = 0.05f)
+    val controlStroke = if (isDarkTheme) Color.White.copy(alpha = 0.085f) else Color.Black.copy(alpha = 0.06f)
 
     AnimatedVisibility(
         visible = visible,
@@ -1031,7 +1118,7 @@ private fun SettingsSheetOverlay(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = if (isDarkTheme) 0.44f else 0.22f))
+                .background(Color.Black.copy(alpha = if (isDarkTheme) 0.48f else 0.24f))
                 .clickable(
                     interactionSource = backdropSource,
                     indication = null
@@ -1082,43 +1169,53 @@ private fun SettingsSheetOverlay(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 18.dp, vertical = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.CenterHorizontally)
-                            .width(36.dp)
-                            .height(4.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.34f))
-                    )
-
-                    Row(
+                    Column(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Text(
-                            text = "Настройки",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.CenterHorizontally)
+                                .width(36.dp)
+                                .height(4.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.34f))
                         )
 
-                        FrostedGlassPillButton(
-                            isDarkTheme = isDarkTheme,
-                            onClick = {
-                                onUpdateDeviceName(nameDraft)
-                                onDismiss()
-                            },
-                            contentPadding = PaddingValues(8.dp)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Icon(
-                                imageVector = MacIcons.Xmark,
-                                contentDescription = "Закрыть",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(14.dp)
+                            Text(
+                                text = "Настройки",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
+
+                            Surface(
+                                onClick = {
+                                    onUpdateDeviceName(nameDraft)
+                                    onDismiss()
+                                },
+                                shape = CircleShape,
+                                color = if (isDarkTheme) Color.White.copy(alpha = 0.085f) else Color.Black.copy(alpha = 0.055f),
+                                modifier = Modifier.size(28.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = MacIcons.Xmark,
+                                        contentDescription = "Закрыть",
+                                        tint = iconInk,
+                                        modifier = Modifier.size(12.dp)
+                                    )
+                                }
+                            }
                         }
                     }
 
@@ -1140,86 +1237,53 @@ private fun SettingsSheetOverlay(
                         }
                     }
 
-                    // 1. Theme toggle (locked dimensions + reports center for circular reveal)
-                    SettingsRowCard(
-                        icon = if (isDarkTheme) MacIcons.SunMaxFill else MacIcons.MoonFill,
-                        title = "Тема оформления",
-                        subtitle = if (isDarkTheme) "Тёмная" else "Светлая"
+                    // Group 1: Appearance & Device Name
+                    SettingsGroupSection(
+                        title = "Устройство и вид",
+                        isDarkTheme = isDarkTheme
                     ) {
-                        FrostedGlassPillButton(
+                        SettingsGroupRow(
+                            icon = if (isDarkTheme) MacIcons.MoonFill else MacIcons.SunMaxFill,
                             isDarkTheme = isDarkTheme,
-                            onClick = onToggleTheme,
-                            modifier = Modifier
-                                .width(114.dp)
-                                .height(36.dp)
-                                .onGloballyPositioned { coords ->
-                                    onThemeButtonPositioned(coords.boundsInRoot().center)
-                                },
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                            title = "Тема"
                         ) {
-                            Icon(
-                                imageVector = if (isDarkTheme) MacIcons.SunMaxFill else MacIcons.MoonFill,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.size(15.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Box(contentAlignment = Alignment.Center) {
-                                Text(
-                                    text = "Светлая",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    modifier = Modifier.alpha(0f)
+                            Row(
+                                modifier = Modifier
+                                    .clip(CircleShape)
+                                    .background(controlTrackBg)
+                                    .border(0.75.dp, controlStroke, CircleShape)
+                                    .padding(3.dp)
+                                    .onGloballyPositioned { coords ->
+                                        onThemeButtonPositioned(coords.boundsInRoot().center)
+                                    },
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                SettingsThemeSegmentButton(
+                                    icon = MacIcons.SunMaxFill,
+                                    label = "Светлая",
+                                    active = !isDarkTheme,
+                                    isDarkTheme = isDarkTheme,
+                                    onClick = { if (isDarkTheme) onToggleTheme() }
                                 )
-                                Text(
-                                    text = if (isDarkTheme) "Светлая" else "Тёмная",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurface
+                                SettingsThemeSegmentButton(
+                                    icon = MacIcons.MoonFill,
+                                    label = "Тёмная",
+                                    active = isDarkTheme,
+                                    isDarkTheme = isDarkTheme,
+                                    onClick = { if (!isDarkTheme) onToggleTheme() }
                                 )
                             }
                         }
-                    }
 
-                    // 2. Device name (fixed padding & height across themes)
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        border = BorderStroke(0.9.dp, MaterialTheme.colorScheme.outline),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 13.dp, vertical = 11.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        SettingsGroupDivider(isDarkTheme = isDarkTheme)
+
+                        SettingsGroupRow(
+                            icon = MacIcons.Smartphone,
+                            isDarkTheme = isDarkTheme,
+                            title = "Имя устройства"
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(11.dp)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(32.dp)
-                                        .clip(RoundedCornerShape(9.dp))
-                                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = MacIcons.Smartphone,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                }
-                                Text(
-                                    text = "Имя устройства",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.Medium,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                            OutlinedTextField(
+                            BasicTextField(
                                 value = nameDraft,
                                 onValueChange = { next ->
                                     nameDraft = next
@@ -1229,70 +1293,86 @@ private fun SettingsSheetOverlay(
                                     }
                                 },
                                 singleLine = true,
+                                cursorBrush = SolidColor(iconInk),
+                                textStyle = MaterialTheme.typography.bodySmall.copy(
+                                    fontWeight = FontWeight.Medium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    textAlign = TextAlign.End
+                                ),
                                 modifier = Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(min = 50.dp),
-                                shape = RoundedCornerShape(11.dp),
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedContainerColor = MaterialTheme.colorScheme.surface,
-                                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                    unfocusedBorderColor = MaterialTheme.colorScheme.outline
-                                )
+                                    .widthIn(min = 110.dp, max = 165.dp)
+                                    .clip(RoundedCornerShape(9.dp))
+                                    .background(controlTrackBg)
+                                    .border(0.75.dp, controlStroke, RoundedCornerShape(9.dp))
+                                    .padding(horizontal = 10.dp, vertical = 7.dp)
                             )
                         }
                     }
 
-                    // 3. Confirm before receiving files
-                    SettingsRowCard(
-                        icon = MacIcons.CheckmarkShield,
-                        title = "Подтверждать приём",
-                        subtitle = "Спрашивать перед приёмом"
+                    // Group 2: Transfer Security
+                    SettingsGroupSection(
+                        title = "Передача файлов",
+                        isDarkTheme = isDarkTheme
                     ) {
-                        Switch(
-                            checked = requireIncomingConfirmation,
-                            onCheckedChange = onUpdateRequireIncomingConfirmation
-                        )
+                        SettingsGroupRow(
+                            icon = MacIcons.CheckmarkShield,
+                            isDarkTheme = isDarkTheme,
+                            title = "Подтверждать приём",
+                            subtitle = "Спрашивать перед приёмом"
+                        ) {
+                            Switch(
+                                checked = requireIncomingConfirmation,
+                                onCheckedChange = onUpdateRequireIncomingConfirmation
+                            )
+                        }
                     }
 
-                    // 4. App updates (aligned fixed pill size)
-                    SettingsRowCard(
-                        icon = MacIcons.ArrowDownCircle,
-                        title = "Обновление",
-                        subtitle = availableUpdate?.let { "Доступна версия ${it.latestVersion}" }
-                            ?: "Версия $currentVersionLabel",
-                        subtitleAccent = availableUpdate != null
+                    // Group 3: App Version & Updates
+                    SettingsGroupSection(
+                        title = "Приложение",
+                        isDarkTheme = isDarkTheme
                     ) {
-                        FrostedGlassPillButton(
+                        SettingsGroupRow(
+                            icon = MacIcons.ArrowDownCircle,
                             isDarkTheme = isDarkTheme,
-                            enabled = !isCheckingUpdates,
-                            accentTint = if (availableUpdate != null) MaterialTheme.colorScheme.primary else null,
-                            modifier = Modifier
-                                .width(114.dp)
-                                .height(36.dp),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                            onClick = {
-                                if (availableUpdate != null) {
-                                    onOpenUpdatePrompt()
-                                } else {
-                                    onCheckForUpdates()
-                                }
-                            }
+                            title = "Обновление приложения",
+                            subtitle = availableUpdate?.let { "Доступна версия ${it.latestVersion}" }
+                                ?: "Версия $currentVersionLabel",
+                            subtitleAccent = availableUpdate != null
                         ) {
-                            Text(
-                                text = when {
-                                    availableUpdate != null -> "Обновить"
-                                    isCheckingUpdates -> "Поиск..."
-                                    else -> "Проверить"
+                            val highlighted = availableUpdate != null
+                            Surface(
+                                onClick = {
+                                    if (availableUpdate != null) {
+                                        onOpenUpdatePrompt()
+                                    } else {
+                                        onCheckForUpdates()
+                                    }
                                 },
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = if (availableUpdate != null) {
+                                enabled = !isCheckingUpdates,
+                                shape = CircleShape,
+                                color = if (highlighted) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
-                                    MaterialTheme.colorScheme.onSurface
+                                    if (isDarkTheme) Color.White.copy(alpha = 0.085f) else Color.Black.copy(alpha = 0.055f)
                                 }
-                            )
+                            ) {
+                                Text(
+                                    text = when {
+                                        availableUpdate != null -> "Обновить"
+                                        isCheckingUpdates -> "Поиск…"
+                                        else -> "Проверить"
+                                    },
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Medium,
+                                    color = if (highlighted) {
+                                        MaterialTheme.colorScheme.onPrimary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface
+                                    },
+                                    modifier = Modifier.padding(horizontal = 13.dp, vertical = 7.dp)
+                                )
+                            }
                         }
                     }
                 }
