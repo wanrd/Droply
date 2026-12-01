@@ -17,7 +17,7 @@
     marqueeRight: document.getElementById('marqueeRight'),
     footerMonument: document.getElementById('footerMonument'),
     footerWordmark: document.getElementById('footerWordmark'),
-    footerDitherCanvas: document.getElementById('footerDitherCanvas')
+    footerInteractiveGrid: document.getElementById('footerInteractiveGrid')
   };
 
   let currentScroll = window.scrollY;
@@ -345,148 +345,53 @@
 
     if (topDockController) topDockController.step(dt);
     updateMarquee(smoothScroll, now);
-    if (footerDitherController) footerDitherController.step(now);
 
     requestAnimationFrame(tick);
   }
 
   // =========================================================
-  // FOOTER BAYER DITHER HORIZON (MAGIC UI STYLE, IDLE-PAUSED)
+  // FOOTER INTERACTIVE GRID PATTERN (MAGIC UI STYLE)
   // =========================================================
-  const footerDitherController = (() => {
-    const canvas = elements.footerDitherCanvas;
+  (() => {
+    const svg = elements.footerInteractiveGrid;
     const footer = elements.footerMonument;
-    if (!canvas || !footer) return null;
+    if (!svg || !footer) return;
 
-    const ctx = canvas.getContext('2d', { alpha: true });
-    if (!ctx) return null;
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const CELL = 40;
+    let lastCols = 0;
+    let lastRows = 0;
 
-    // 4x4 ordered Bayer threshold matrix (normalized 0..1)
-    const BAYER = [
-      0, 8, 2, 10,
-      12, 4, 14, 6,
-      3, 11, 1, 9,
-      15, 7, 13, 5
-    ].map((v) => (v + 0.5) / 16);
+    function buildGrid() {
+      const rect = footer.getBoundingClientRect();
+      const w = Math.max(360, rect.width || window.innerWidth || 1200) * 1.08;
+      const h = Math.max(260, rect.height || 360) * 2.0;
+      const cols = Math.ceil(w / CELL) + 1;
+      const rows = Math.ceil(h / CELL) + 1;
+      if (cols === lastCols && rows === lastRows) return;
+      lastCols = cols;
+      lastRows = rows;
 
-    // Prepacked ABGR little-endian Uint32 palette: transparent -> deep indigo -> cobalt -> azure -> ice white
-    const PALETTE = [
-      [8, 8, 8, 0],
-      [20, 44, 102, 128],
-      [37, 99, 235, 190],
-      [96, 165, 250, 224],
-      [226, 232, 240, 240]
-    ].map(([r, g, b, a]) => ((a & 255) << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255));
+      svg.setAttribute('viewBox', `0 0 ${cols * CELL} ${rows * CELL}`);
+      svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
 
-    const DOT_SIZE = 3;
-    const FRAME_MS = 1000 / 24;
-    let cols = 0;
-    let rows = 0;
-    let imgData = null;
-    let pixels32 = null;
-    let isVisible = false;
-    let lastDraw = 0;
-    let hasRenderedStatic = false;
-    let ptrX = -1;
-    let ptrY = -1;
-    let ptrOn = 0;
-
-    function resize() {
-      const w = footer.clientWidth || window.innerWidth || 900;
-      const h = footer.clientHeight || 320;
-      cols = Math.max(40, Math.round(w / DOT_SIZE));
-      rows = Math.max(24, Math.round(h / DOT_SIZE));
-      canvas.width = cols;
-      canvas.height = rows;
-      imgData = ctx.createImageData(cols, rows);
-      pixels32 = new Uint32Array(imgData.data.buffer);
-      hasRenderedStatic = false;
-    }
-
-    resize();
-    window.addEventListener('resize', resize, { passive: true });
-
-    footer.addEventListener(
-      'pointermove',
-      (e) => {
-        const rect = footer.getBoundingClientRect();
-        ptrX = (e.clientX - rect.left) / Math.max(1, rect.width);
-        ptrY = (e.clientY - rect.top) / Math.max(1, rect.height);
-        ptrOn = 1;
-      },
-      { passive: true }
-    );
-    footer.addEventListener('pointerleave', () => {
-      ptrOn = 0;
-    });
-
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          isVisible = entry.isIntersecting;
-        }
-      },
-      { rootMargin: '120px' }
-    );
-    io.observe(footer);
-
-    function renderFrame(t) {
-      if (!pixels32 || cols <= 0 || rows <= 0) return;
-      const aspectX = cols / Math.max(1, rows);
-      const maxLevel = PALETTE.length - 1;
-
-      for (let y = 0; y < rows; y++) {
-        // Flip vertical axis so horizon rises from the bottom edge
-        const vNorm = (rows - 1 - y) / Math.max(1, rows - 1);
-        const bRow = (y & 3) << 2;
-
-        for (let x = 0; x < cols; x++) {
-          const uNorm = x / Math.max(1, cols - 1);
-          const dx = (uNorm - 0.5) * aspectX * 1.1;
-          const dy = vNorm + 0.14;
-          const rim = Math.hypot(dx, dy);
-
-          // Procedural horizon sun + drifting haze waves
-          const sun = Math.exp(-3.2 * Math.max(rim - 0.34, 0)) * 0.85;
-          const drift = Math.sin(uNorm * 7.5 + t * 0.38) * 0.28 + Math.cos(uNorm * 13.0 - t * 0.25) * 0.14;
-          const band = 0.5 + 0.5 * Math.sin(Math.log(1 + 7 * vNorm) * 7.5 - t * 0.65 + drift);
-          const haze = Math.max(0, band - 0.15) * Math.exp(-2.1 * vNorm) * 0.56;
-          const ground = Math.exp(-vNorm * 7.5) * 0.42;
-          const sideFade = clamp(uNorm * 5, 0, 1) * clamp((1 - uNorm) * 5, 0, 1);
-
-          let field = (sun * (1 + haze * 0.8) + haze * 0.45 + ground) * sideFade;
-
-          if (ptrOn) {
-            const px = (uNorm - ptrX) * aspectX;
-            const py = (y / Math.max(1, rows - 1)) - ptrY;
-            field += Math.exp(-(px * px + py * py) * 26) * 0.42;
-          }
-
-          const scaled = clamp(field, 0, 1) * maxLevel;
-          const threshold = BAYER[bRow | (x & 3)];
-          const idx = Math.min(maxLevel, Math.floor(scaled + threshold));
-          pixels32[y * cols + x] = PALETTE[idx];
+      const fragment = document.createDocumentFragment();
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const tile = document.createElementNS(SVG_NS, 'rect');
+          tile.setAttribute('class', 'footer-grid-rect');
+          tile.setAttribute('x', String(c * CELL));
+          tile.setAttribute('y', String(r * CELL));
+          tile.setAttribute('width', String(CELL));
+          tile.setAttribute('height', String(CELL));
+          fragment.appendChild(tile);
         }
       }
-
-      ctx.putImageData(imgData, 0, 0);
+      svg.replaceChildren(fragment);
     }
 
-    function step(nowMs) {
-      if (!isVisible) return;
-      if (prefersReducedMotion) {
-        if (!hasRenderedStatic) {
-          renderFrame(0);
-          hasRenderedStatic = true;
-        }
-        return;
-      }
-      if (nowMs - lastDraw < FRAME_MS) return;
-      lastDraw = nowMs;
-      renderFrame(nowMs * 0.001);
-    }
-
-    return { step };
+    buildGrid();
+    window.addEventListener('resize', buildGrid, { passive: true });
   })();
 
   requestAnimationFrame(tick);

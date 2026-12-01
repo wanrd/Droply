@@ -277,13 +277,17 @@ struct MenuBarTransferPopoverView: View {
     let onQuit: () -> Void
 
     private var accentColor: Color {
-        if viewModel.isTransferring, let progress = viewModel.activeProgress {
-            return progress.isIncoming ? Color.blue : Color.accentColor
+        if viewModel.isTransferring, viewModel.activeProgress != nil {
+            return viewModel.isDarkTheme
+                ? Color(red: 0.94, green: 0.94, blue: 0.96)
+                : Color(red: 0.07, green: 0.07, blue: 0.08)
         }
         if isPostTransferHold {
             return Color.green
         }
-        return Color.accentColor
+        return viewModel.isDarkTheme
+            ? Color(red: 0.94, green: 0.94, blue: 0.96)
+            : Color(red: 0.07, green: 0.07, blue: 0.08)
     }
 
     private var headerIconName: String {
@@ -424,7 +428,7 @@ struct MenuBarTransferPopoverView: View {
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
                             .fill(accentColor)
                     )
-                    .foregroundStyle(.white)
+                    .foregroundStyle(isPostTransferHold ? Color.white : (viewModel.isDarkTheme ? Color.black : Color.white))
                 }
                 .buttonStyle(.plain)
 

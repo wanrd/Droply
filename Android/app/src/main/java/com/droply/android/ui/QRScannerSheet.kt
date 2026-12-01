@@ -234,7 +234,7 @@ fun QRScannerOverlay(
                 brush = Brush.horizontalGradient(
                     colors = listOf(
                         Color.Transparent,
-                        Color(0xFF4B95FF).copy(alpha = 0.85f),
+                        Color.White.copy(alpha = 0.88f),
                         Color.Transparent
                     ),
                     startX = left + 16.dp.toPx(),
@@ -347,7 +347,7 @@ private fun MatteCloseButton(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color(0xFF1A1E26).copy(alpha = 0.56f))
+                .background(Color(0xFF121214).copy(alpha = 0.64f))
                 .blur(12.dp)
                 .background(
                     Brush.radialGradient(

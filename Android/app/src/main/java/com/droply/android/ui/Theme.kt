@@ -6,12 +6,12 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-// Exact palette aligned with Droply macOS ThemePalette (light & deep navy dark)
+// Monochrome palette aligned with Droply macOS ThemePalette (light with black accents & pure black dark)
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF0A7AFF),
+    primary = Color(0xFF111111),
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFE7F1FF),
-    onPrimaryContainer = Color(0xFF0A3275),
+    primaryContainer = Color(0xFFE7E8EC),
+    onPrimaryContainer = Color(0xFF111111),
     background = Color(0xFFF4F6FB),
     onBackground = Color(0xFF171A21),
     surface = Color.White,
@@ -23,17 +23,17 @@ private val LightColors = lightColorScheme(
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFF4794FF),
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFF1D3254),
-    onPrimaryContainer = Color(0xFFD6E6FF),
-    background = Color(0xFF111319),
-    onBackground = Color(0xFFF2F5FA),
-    surface = Color(0xFF1D1F27),
-    onSurface = Color(0xFFF2F5FA),
-    surfaceVariant = Color(0xFF262831),
-    onSurfaceVariant = Color(0xFF99A3B8),
-    outline = Color(0xFF2F323E),
+    primary = Color(0xFFF3F3F5),
+    onPrimary = Color(0xFF0A0A0C),
+    primaryContainer = Color(0xFF222226),
+    onPrimaryContainer = Color(0xFFF3F3F5),
+    background = Color(0xFF070708),
+    onBackground = Color(0xFFF4F4F5),
+    surface = Color(0xFF111113),
+    onSurface = Color(0xFFF4F4F5),
+    surfaceVariant = Color(0xFF1A1A1D),
+    onSurfaceVariant = Color(0xFF9C9CA4),
+    outline = Color(0xFF27272B),
     error = Color(0xFFF87171)
 )
 

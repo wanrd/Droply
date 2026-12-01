@@ -138,7 +138,7 @@ struct ContentView: View {
         VStack(spacing: 0) {
             ZStack {
                 viewModel.isDarkTheme
-                    ? Color(red: 0.132, green: 0.142, blue: 0.174)
+                    ? Color(red: 0.088, green: 0.088, blue: 0.094)
                     : Color(red: 0.922, green: 0.925, blue: 0.937)
 
                 Text("Droply")
@@ -190,7 +190,7 @@ struct ContentView: View {
         ZStack {
             LinearGradient(
                 colors: viewModel.isDarkTheme
-                    ? [Color(red: 0.065, green: 0.072, blue: 0.095), Color(red: 0.095, green: 0.105, blue: 0.138)]
+                    ? [Color(red: 0.032, green: 0.032, blue: 0.036), Color(red: 0.056, green: 0.056, blue: 0.062)]
                     : [Color(red: 0.952, green: 0.962, blue: 0.984), Color(red: 0.978, green: 0.982, blue: 0.994)],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
@@ -1474,7 +1474,7 @@ private struct MacTextComposerModal: View {
                             .padding(.vertical, 9)
                     }
                     .buttonStyle(FlatMacButtonStyle(fill: palette.accent, pressedFill: palette.accent.opacity(0.82)))
-                    .foregroundStyle(Color.white)
+                    .foregroundStyle(palette.onAccent)
                     .disabled(form.content.isEmpty)
                 }
             }
@@ -1803,7 +1803,7 @@ private struct ConfirmationModalView: View {
                             pressedFill: (confirmation.isDestructive ? Color.red : palette.accent).opacity(0.82)
                         )
                     )
-                    .foregroundStyle(Color.white)
+                    .foregroundStyle(confirmation.isDestructive ? Color.white : palette.onAccent)
                 }
             }
             .padding(22)
@@ -1927,6 +1927,7 @@ private struct ThemePalette {
     let textPrimary: Color
     let textSecondary: Color
     let accent: Color
+    let onAccent: Color
 
     static let light = ThemePalette(
         cardSurface: Color.white,
@@ -1936,17 +1937,19 @@ private struct ThemePalette {
         border: Color.black.opacity(0.065),
         textPrimary: Color(red: 0.09, green: 0.10, blue: 0.13),
         textSecondary: Color(red: 0.43, green: 0.46, blue: 0.52),
-        accent: Color(red: 0.04, green: 0.48, blue: 1.0)
+        accent: Color(red: 0.07, green: 0.07, blue: 0.08),
+        onAccent: Color.white
     )
 
     static let dark = ThemePalette(
-        cardSurface: Color(red: 0.115, green: 0.123, blue: 0.152),
-        rowSurface: Color(red: 0.148, green: 0.157, blue: 0.194),
-        controlSurface: Color(red: 0.172, green: 0.182, blue: 0.222),
-        controlPressed: Color(red: 0.23, green: 0.24, blue: 0.29),
+        cardSurface: Color(red: 0.075, green: 0.075, blue: 0.080),
+        rowSurface: Color(red: 0.108, green: 0.108, blue: 0.116),
+        controlSurface: Color(red: 0.138, green: 0.138, blue: 0.148),
+        controlPressed: Color(red: 0.195, green: 0.195, blue: 0.208),
         border: Color.white.opacity(0.09),
-        textPrimary: Color(red: 0.95, green: 0.96, blue: 0.98),
-        textSecondary: Color(red: 0.60, green: 0.64, blue: 0.72),
-        accent: Color(red: 0.28, green: 0.58, blue: 1.0)
+        textPrimary: Color(red: 0.95, green: 0.95, blue: 0.96),
+        textSecondary: Color(red: 0.60, green: 0.60, blue: 0.63),
+        accent: Color(red: 0.94, green: 0.94, blue: 0.96),
+        onAccent: Color(red: 0.06, green: 0.06, blue: 0.07)
     )
 }

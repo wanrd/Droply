@@ -2248,7 +2248,7 @@ private fun PhotoPreviewOverlay(
                             .weight(1f)
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(16.dp))
-                            .background(Color(0xFF0A0E16))
+                            .background(Color(0xFF08080A))
                             .pointerInput(activeRecord.id) {
                                 detectTapGestures(
                                     onDoubleTap = {
@@ -2307,7 +2307,7 @@ private fun PhotoPreviewOverlay(
                                 Text(
                                     text = "Не удалось загрузить изображение",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Color(0xFFA0AEC0)
+                                    color = Color(0xFFA1A1AA)
                                 )
                             }
                         }
@@ -2322,7 +2322,7 @@ private fun PhotoPreviewOverlay(
                             shape = RoundedCornerShape(14.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = Color.White
+                                contentColor = MaterialTheme.colorScheme.onPrimary
                             ),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -2419,7 +2419,7 @@ private fun StatusBanner(
                     BannerActionChip(
                         label = "Повторить",
                         containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = Color.White,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
                         onClick = onRetryConnect
                     )
                     BannerActionChip(
@@ -2577,6 +2577,11 @@ private fun ConfirmationDialogCard(
                                 MaterialTheme.colorScheme.error
                             } else {
                                 MaterialTheme.colorScheme.primary
+                            },
+                            contentColor = if (confirmation.isDestructive) {
+                                Color.White
+                            } else {
+                                MaterialTheme.colorScheme.onPrimary
                             }
                         ),
                         modifier = Modifier
@@ -2588,7 +2593,7 @@ private fun ConfirmationDialogCard(
                             },
                         shape = RoundedCornerShape(14.dp)
                     ) {
-                        Text("Да", color = Color.White, fontWeight = FontWeight.SemiBold)
+                        Text("Да", fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
