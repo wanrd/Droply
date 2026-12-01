@@ -42,30 +42,20 @@ main,
   z-index: 2;
 }
 
-.ambient-noise {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 90;
-  opacity: 0.025;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.8) 0.55px, transparent 0.55px);
-  background-size: 3px 3px;
-}
-
 /* =========================================================
-   PROGRESSIVE BLUR (OPTIMIZED 4-LAYER BACKDROP GRADIENT)
+   PROGRESSIVE BLUR (ULTRA-LIGHTWEIGHT 2-LAYER EDGE BLUR)
    ========================================================= */
 .progressive-blur {
   position: fixed;
   left: 0;
   right: 0;
   pointer-events: none;
-  will-change: opacity;
+  contain: layout style;
 }
 
 .progressive-blur--top {
   top: 0;
-  height: clamp(72px, 9.5vh, 92px);
+  height: clamp(68px, 9vh, 88px);
   z-index: 75;
   opacity: 0;
   --pb-dir: to top;
@@ -73,7 +63,7 @@ main,
 
 .progressive-blur--bottom {
   bottom: 0;
-  height: clamp(60px, 8.5vh, 88px);
+  height: clamp(56px, 8vh, 84px);
   z-index: 65;
   opacity: 1;
   --pb-dir: to bottom;
@@ -83,8 +73,8 @@ main,
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 5;
-  background: linear-gradient(var(--pb-dir), transparent 24%, rgba(8, 8, 8, 0.36) 100%);
+  z-index: 3;
+  background: linear-gradient(var(--pb-dir), transparent 16%, rgba(8, 8, 8, 0.44) 100%);
 }
 
 .pb-layer {
@@ -94,48 +84,26 @@ main,
 
 .pb-layer:nth-child(1) {
   z-index: 1;
-  backdrop-filter: blur(1px);
-  -webkit-backdrop-filter: blur(1px);
-  -webkit-mask-image: linear-gradient(var(--pb-dir), transparent 0%, #000 15%, #000 28%, transparent 44%);
-  mask-image: linear-gradient(var(--pb-dir), transparent 0%, #000 15%, #000 28%, transparent 44%);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  -webkit-mask-image: linear-gradient(var(--pb-dir), transparent 0%, #000 32%, #000 60%, transparent 86%);
+  mask-image: linear-gradient(var(--pb-dir), transparent 0%, #000 32%, #000 60%, transparent 86%);
 }
 
 .pb-layer:nth-child(2) {
   z-index: 2;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  -webkit-mask-image: linear-gradient(var(--pb-dir), transparent 20%, #000 38%, #000 54%, transparent 70%);
-  mask-image: linear-gradient(var(--pb-dir), transparent 20%, #000 38%, #000 54%, transparent 70%);
-}
-
-.pb-layer:nth-child(3) {
-  z-index: 3;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  -webkit-mask-image: linear-gradient(var(--pb-dir), transparent 46%, #000 64%, #000 80%, transparent 94%);
-  mask-image: linear-gradient(var(--pb-dir), transparent 46%, #000 64%, #000 80%, transparent 94%);
-}
-
-.pb-layer:nth-child(4) {
-  z-index: 4;
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  -webkit-mask-image: linear-gradient(var(--pb-dir), transparent 68%, #000 88%, #000 100%);
-  mask-image: linear-gradient(var(--pb-dir), transparent 68%, #000 88%, #000 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  -webkit-mask-image: linear-gradient(var(--pb-dir), transparent 44%, #000 78%, #000 100%);
+  mask-image: linear-gradient(var(--pb-dir), transparent 44%, #000 78%, #000 100%);
 }
 
 @media (max-width: 768px), (hover: none) {
-  .ambient-noise {
+  .pb-layer {
     display: none;
   }
-  .pb-layer:nth-child(3) {
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    -webkit-mask-image: linear-gradient(var(--pb-dir), transparent 54%, #000 78%, #000 100%);
-    mask-image: linear-gradient(var(--pb-dir), transparent 54%, #000 78%, #000 100%);
-  }
-  .pb-layer:nth-child(4) {
-    display: none;
+  .progressive-blur::after {
+    background: linear-gradient(var(--pb-dir), transparent 0%, rgba(8, 8, 8, 0.42) 48%, rgba(8, 8, 8, 0.88) 100%);
   }
 }
 
@@ -213,13 +181,13 @@ section[id] {
   height: 56px;
   padding: 8px 10px;
   border-radius: 18px;
-  background: rgba(14, 15, 20, 0.72);
+  background: rgba(12, 13, 18, 0.84);
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow:
-    0 12px 36px rgba(0, 0, 0, 0.48),
+    0 12px 32px rgba(0, 0, 0, 0.48),
     0 1px 0 rgba(255, 255, 255, 0.08) inset;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .dock-item {
@@ -718,17 +686,15 @@ section[id] {
   display: block;
   padding: 1px 18px;
   white-space: pre;
-  transition: opacity 0.25s ease, filter 0.25s ease;
+  transition: opacity 0.2s ease;
 }
 
 .code-line:not(.is-focused) {
-  opacity: 0.52;
-  filter: blur(0.45px);
+  opacity: 0.48;
 }
 
 .code-compare-pane:hover .code-line:not(.is-focused) {
-  opacity: 0.92;
-  filter: blur(0);
+  opacity: 0.94;
 }
 
 .code-line.is-add {
@@ -779,7 +745,7 @@ section[id] {
 }
 
 /* =========================================================
-   KINETIC DUAL MARQUEE
+   KINETIC DUAL MARQUEE (PURE CSS GPU COMPOSITOR)
    ========================================================= */
 .marquee-section {
   padding: clamp(36px, 5vw, 64px) 0;
@@ -788,6 +754,7 @@ section[id] {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  contain: layout style;
 }
 
 .marquee-track {
@@ -799,6 +766,7 @@ section[id] {
   font-weight: 400;
   letter-spacing: 0.04em;
   color: var(--text-muted);
+  animation: marquee-scroll-left 34s linear infinite;
   will-change: transform;
 }
 
@@ -809,6 +777,27 @@ section[id] {
 .marquee-track--reverse {
   color: var(--text);
   opacity: 0.85;
+  animation-name: marquee-scroll-right;
+}
+
+.marquee-section.is-paused .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee-scroll-left {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes marquee-scroll-right {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
 }
 
 /* =========================================================
@@ -1014,16 +1003,16 @@ section[id] {
   display: block;
 }
 
-.footer-grid-rect {
-  fill: transparent;
-  stroke: rgba(156, 163, 175, 0.24);
-  stroke-width: 1;
-  transition: fill 1000ms ease-in-out;
+.footer-grid-highlight {
+  fill: rgba(209, 213, 219, 0.22);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 900ms ease-out;
 }
 
-.footer-grid-rect:hover {
-  fill: rgba(209, 213, 219, 0.22);
-  transition-duration: 90ms;
+.footer-grid-highlight.is-lit {
+  opacity: 1;
+  transition-duration: 75ms;
 }
 
 .footer-wordmark-wrap {
