@@ -43,64 +43,29 @@ main,
 }
 
 /* =========================================================
-   LIGHTWEIGHT EDGE GRADIENT SCRIMS (0 BACKDROP BLUR COST)
+   HARDWARE CUSTOM CURSOR (MAGIC UI LOOK, ZERO LAG 120HZ)
    ========================================================= */
-.edge-fade {
-  position: fixed;
-  left: 0;
-  right: 0;
-  pointer-events: none;
-}
-
-.edge-fade--top {
-  top: 0;
-  height: 76px;
-  z-index: 75;
-  opacity: 0;
-  background: linear-gradient(to bottom, rgba(8, 8, 8, 0.86) 0%, rgba(8, 8, 8, 0.42) 55%, transparent 100%);
-  transition: opacity 0.18s ease;
-}
-
-.edge-fade--bottom {
-  bottom: 0;
-  height: 64px;
-  z-index: 65;
-  opacity: 1;
-  background: linear-gradient(to top, rgba(8, 8, 8, 0.86) 0%, rgba(8, 8, 8, 0.36) 55%, transparent 100%);
-  transition: opacity 0.18s ease;
-}
-
-/* =========================================================
-   CUSTOM CURSOR (MAGIC UI LOOK, ZERO LAG 1:1 TRACKING)
-   ========================================================= */
-html.has-smooth-cursor,
-html.has-smooth-cursor * {
-  cursor: none !important;
-}
-
-html.has-smooth-cursor input,
-html.has-smooth-cursor textarea,
-html.has-smooth-cursor select {
-  cursor: text !important;
-}
-
-.smooth-cursor {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 9999;
-  pointer-events: none;
-  opacity: 0;
-}
-
-.smooth-cursor.is-visible {
-  opacity: 1;
-}
-
-.smooth-cursor svg {
-  display: block;
-  transform: rotate(-28deg) scale(0.5);
-  transform-origin: 50% 10%;
+@media (any-hover: hover) and (any-pointer: fine) {
+  html,
+  body,
+  body a,
+  a:link,
+  a:visited,
+  a:any-link,
+  button,
+  [role="button"],
+  .dock-item,
+  .cta-btn,
+  .download-btn,
+  input,
+  label,
+  select,
+  .spec-row,
+  .bento-card {
+    cursor: url("assets/cursor-32.png?v=1") 6 3, auto;
+    cursor: -webkit-image-set(url("assets/cursor-32.png?v=1") 1x, url("assets/cursor-64.png?v=1") 2x) 6 3, auto;
+    cursor: image-set(url("assets/cursor-32.png?v=1") 1x, url("assets/cursor-64.png?v=1") 2x) 6 3, auto;
+  }
 }
 
 .container {
@@ -128,7 +93,7 @@ section[id] {
   position: fixed;
   top: 16px;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate3d(-50%, 0, 0);
   z-index: 80;
   width: max-content;
   max-width: calc(100vw - 24px);
@@ -142,9 +107,12 @@ section[id] {
   height: 56px;
   padding: 8px 10px;
   border-radius: 999px;
-  background: rgba(16, 17, 22, 0.62);
+  background: rgba(16, 17, 22, 0.68);
   border: none;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  box-shadow:
+    0 20px 44px rgba(0, 0, 0, 0.9),
+    0 8px 20px rgba(0, 0, 0, 0.72),
+    0 2px 6px rgba(0, 0, 0, 0.55);
   backdrop-filter: blur(4px) saturate(135%);
   -webkit-backdrop-filter: blur(4px) saturate(135%);
 }
@@ -736,18 +704,8 @@ section[id] {
   transition: background-color 0.25s ease;
 }
 
-.spec-row::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.055), transparent 70%);
-  opacity: 0;
-  transition: opacity 0.25s ease;
-  pointer-events: none;
-}
-
-.spec-row:hover::before {
-  opacity: 1;
+.spec-row:hover {
+  background: rgba(255, 255, 255, 0.025);
 }
 
 .spec-index {
@@ -876,9 +834,10 @@ section[id] {
    ========================================================= */
 .site-footer {
   position: relative;
+  z-index: 2;
   padding: clamp(56px, 7vw, 96px) 0 0;
   border-top: 1px solid var(--border-subtle);
-  background: rgba(8, 8, 8, 0.88);
+  background: #080808;
   overflow: hidden;
 }
 
@@ -956,12 +915,26 @@ section[id] {
 }
 
 .footer-watermark-wrap {
+  position: relative;
   width: 100%;
   display: flex;
   justify-content: center;
   padding-inline: 2vw;
   overflow: hidden;
   user-select: none;
+  pointer-events: none;
+}
+
+.footer-watermark-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(8, 8, 8, 0) 18%,
+    rgba(8, 8, 8, 0.9) 94%,
+    #080808 100%
+  );
   pointer-events: none;
 }
 
@@ -974,16 +947,7 @@ section[id] {
   text-align: center;
   white-space: nowrap;
   padding-bottom: 0.04em;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.15) 0%,
-    rgba(255, 255, 255, 0.07) 58%,
-    rgba(8, 8, 8, 0) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
+  color: rgba(255, 255, 255, 0.14);
 }
 
 /* Scroll Reveal baseline */

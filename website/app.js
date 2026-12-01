@@ -1,14 +1,10 @@
 (() => {
   const clamp = (val, min = 0, max = 1) => Math.min(max, Math.max(min, val));
   const lerp = (start, end, t) => start + (end - start) * t;
-  const smootherstep = (x) => x * x * x * (x * (x * 6 - 15) + 10);
 
   const elements = {
     siteMeteors: document.getElementById('siteMeteors'),
-    topDock: document.getElementById('topDock'),
-    smoothCursor: document.getElementById('smoothCursor'),
-    edgeFadeTop: document.getElementById('edgeFadeTop'),
-    edgeFadeBottom: document.getElementById('edgeFadeBottom')
+    topDock: document.getElementById('topDock')
   };
 
   const revealObserver = new IntersectionObserver(
@@ -58,26 +54,6 @@
     textAnimateEls.forEach((el) => textAnimObserver.observe(el));
   }
 
-  document.querySelectorAll('[data-spotlight]').forEach((row) => {
-    let rowRect = null;
-    row.addEventListener(
-      'pointerenter',
-      () => {
-        rowRect = row.getBoundingClientRect();
-      },
-      { passive: true }
-    );
-    row.addEventListener(
-      'pointermove',
-      (e) => {
-        if (!rowRect) rowRect = row.getBoundingClientRect();
-        row.style.setProperty('--mx', `${(e.clientX - rowRect.left).toFixed(0)}px`);
-        row.style.setProperty('--my', `${(e.clientY - rowRect.top).toFixed(0)}px`);
-      },
-      { passive: true }
-    );
-  });
-
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const supportsHoverMagnify = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
@@ -88,7 +64,7 @@
     const container = elements.siteMeteors;
     if (!container || prefersReducedMotion) return;
 
-    const METEOR_COUNT = window.innerWidth < 768 ? 5 : 11;
+    const METEOR_COUNT = window.innerWidth < 768 ? 4 : 8;
     const fragment = document.createDocumentFragment();
 
     for (let i = 0; i < METEOR_COUNT; i++) {
@@ -191,102 +167,4 @@
       }
     }
   })();
-
-  // =========================================================
-  // CUSTOM CURSOR (INSTANT 1:1 POINTER TRACKING, MAGIC UI LOOK)
-  // =========================================================
-  (() => {
-    const cursorEl = elements.smoothCursor;
-    if (!cursorEl) return;
-
-    const desktopPointerQuery = window.matchMedia('(any-hover: hover) and (any-pointer: fine)');
-    let isEnabled = false;
-    let isVisible = false;
-
-    function syncEnabled() {
-      const nextEnabled = desktopPointerQuery.matches;
-      if (nextEnabled === isEnabled) return;
-      isEnabled = nextEnabled;
-      document.documentElement.classList.toggle('has-smooth-cursor', isEnabled);
-      if (!isEnabled) {
-        isVisible = false;
-        cursorEl.classList.remove('is-visible');
-      }
-    }
-
-    syncEnabled();
-    if (desktopPointerQuery.addEventListener) {
-      desktopPointerQuery.addEventListener('change', syncEnabled);
-    }
-
-    window.addEventListener(
-      'pointermove',
-      (e) => {
-        if (!isEnabled || e.pointerType === 'touch') return;
-        cursorEl.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -10%)`;
-        if (!isVisible) {
-          isVisible = true;
-          cursorEl.classList.add('is-visible');
-        }
-      },
-      { passive: true }
-    );
-
-    document.addEventListener('pointerleave', () => {
-      isVisible = false;
-      cursorEl.classList.remove('is-visible');
-    });
-
-    window.addEventListener('blur', () => {
-      isVisible = false;
-      cursorEl.classList.remove('is-visible');
-    });
-  })();
-
-  // =========================================================
-  // LIGHTWEIGHT EDGE SCRIM VISIBILITY ON SCROLL
-  // =========================================================
-  let cachedMaxScroll = 0;
-  let lastTopVisible = null;
-  let lastBottomVisible = null;
-  let scrollRafId = 0;
-
-  function measureLayout() {
-    const vh = window.innerHeight || 900;
-    cachedMaxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
-    applyEdgeFades(window.scrollY);
-  }
-
-  function applyEdgeFades(scrollY) {
-    if (elements.edgeFadeTop) {
-      const showTop = scrollY > 36;
-      if (showTop !== lastTopVisible) {
-        lastTopVisible = showTop;
-        elements.edgeFadeTop.style.opacity = showTop ? '1' : '0';
-      }
-    }
-    if (elements.edgeFadeBottom) {
-      const showBottom = cachedMaxScroll > 80 && cachedMaxScroll - scrollY > 72;
-      if (showBottom !== lastBottomVisible) {
-        lastBottomVisible = showBottom;
-        elements.edgeFadeBottom.style.opacity = showBottom ? '1' : '0';
-      }
-    }
-  }
-
-  function scheduleScrollSync() {
-    if (scrollRafId) return;
-    scrollRafId = requestAnimationFrame(() => {
-      scrollRafId = 0;
-      applyEdgeFades(window.scrollY);
-    });
-  }
-
-  window.addEventListener('scroll', scheduleScrollSync, { passive: true });
-  measureLayout();
-  window.addEventListener('load', measureLayout);
-  window.addEventListener('resize', measureLayout, { passive: true });
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(measureLayout);
-  }
 })();
