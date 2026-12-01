@@ -20,11 +20,11 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -36,9 +36,16 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -59,6 +66,7 @@ import com.droply.android.ui.DroplyTheme
 import com.droply.android.ui.PendingConfirmationUi
 import com.droply.android.ui.QRScannerOverlay
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.hypot
@@ -84,8 +92,9 @@ class MainActivity : ComponentActivity() {
             var pendingConfirmation by remember { mutableStateOf<PendingConfirmationUi?>(null) }
             var previewPhotoRecord by remember { mutableStateOf<SentFileRecord?>(null) }
             var themeButtonOrigin by remember { mutableStateOf<Offset?>(null) }
-            var themeRevealActive by remember { mutableStateOf(false) }
+            var revealSnapshot by remember { mutableStateOf<ImageBitmap?>(null) }
             var themeRevealOrigin by remember { mutableStateOf(Offset.Zero) }
+            var themeRevealJob by remember { mutableStateOf<Job?>(null) }
             val themeRevealProgress = remember { Animatable(0f) }
 
             val view = LocalView.current
@@ -254,41 +263,36 @@ class MainActivity : ComponentActivity() {
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val rootWidthPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
                 val rootHeightPx = with(density) { maxHeight.toPx() }.coerceAtLeast(1f)
+                val stageLayer = rememberGraphicsLayer()
 
                 fun triggerRadialThemeToggle() {
-                    if (themeRevealActive) return
                     val nextDark = !isDarkTheme
                     val fallbackOrigin = Offset(rootWidthPx - 96f, rootHeightPx * 0.55f)
-                    val origin = themeButtonOrigin ?: fallbackOrigin
-                    themeRevealOrigin = origin
+                    themeRevealOrigin = themeButtonOrigin ?: fallbackOrigin
                     client.setPersistedDarkTheme(appCtx, nextDark)
 
-                    scope.launch {
-                        themeRevealActive = true
-                        if (!nextDark) {
-                            // Dark -> Light: expand Light theme radially outward from button
-                            themeRevealProgress.snapTo(0f)
+                    themeRevealJob?.cancel()
+                    themeRevealJob = scope.launch {
+                        val captured = runCatching { stageLayer.toImageBitmap() }.getOrNull()
+                        if (captured == null) {
+                            isDarkTheme = nextDark
+                            revealSnapshot = null
+                            return@launch
+                        }
+                        revealSnapshot = captured
+                        themeRevealProgress.snapTo(0f)
+                        isDarkTheme = nextDark
+                        try {
                             themeRevealProgress.animateTo(
                                 targetValue = 1f,
                                 animationSpec = tween(
-                                    durationMillis = 460,
-                                    easing = CubicBezierEasing(0.25f, 0.45f, 0.22f, 1.0f)
+                                    durationMillis = 340,
+                                    easing = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)
                                 )
                             )
-                        } else {
-                            // Light -> Dark: shrink Light theme radially back into button
-                            isDarkTheme = true
-                            themeRevealProgress.snapTo(1f)
-                            themeRevealProgress.animateTo(
-                                targetValue = 0f,
-                                animationSpec = tween(
-                                    durationMillis = 460,
-                                    easing = CubicBezierEasing(0.25f, 0.45f, 0.22f, 1.0f)
-                                )
-                            )
+                        } finally {
+                            revealSnapshot = null
                         }
-                        isDarkTheme = nextDark
-                        themeRevealActive = false
                     }
                 }
 
@@ -419,12 +423,21 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                if (!themeRevealActive) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .drawWithContent {
+                            stageLayer.record {
+                                this@drawWithContent.drawContent()
+                            }
+                            drawLayer(stageLayer)
+                        }
+                ) {
                     DroplyStage(dark = isDarkTheme, trackOrigin = true)
-                } else {
-                    // Base: Dark navy theme; Top: Light theme revealed/collapsed circularly at button center
-                    DroplyStage(dark = true, trackOrigin = false)
+                }
 
+                val frozenSnapshot = revealSnapshot
+                if (frozenSnapshot != null) {
                     val maxRadius = remember(themeRevealOrigin, rootWidthPx, rootHeightPx) {
                         val ox = themeRevealOrigin.x
                         val oy = themeRevealOrigin.y
@@ -435,24 +448,20 @@ class MainActivity : ComponentActivity() {
                             hypot(rootWidthPx - ox, rootHeightPx - oy)
                         ) + 24f
                     }
-                    val currentRadius = (themeRevealProgress.value * maxRadius).coerceAtLeast(1f)
-                    val revealShape = GenericShape { _, _ ->
-                        addOval(
-                            Rect(
-                                left = themeRevealOrigin.x - currentRadius,
-                                top = themeRevealOrigin.y - currentRadius,
-                                right = themeRevealOrigin.x + currentRadius,
-                                bottom = themeRevealOrigin.y + currentRadius
+                    val layerPaint = remember { Paint() }
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        val radius = (themeRevealProgress.value * maxRadius).coerceAtLeast(16f)
+                        drawIntoCanvas { canvas ->
+                            canvas.saveLayer(Rect(0f, 0f, size.width, size.height), layerPaint)
+                            drawImage(frozenSnapshot)
+                            drawCircle(
+                                color = Color.Black,
+                                radius = radius,
+                                center = themeRevealOrigin,
+                                blendMode = BlendMode.DstOut
                             )
-                        )
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .clip(revealShape)
-                    ) {
-                        DroplyStage(dark = false, trackOrigin = false)
+                            canvas.restore()
+                        }
                     }
                 }
 

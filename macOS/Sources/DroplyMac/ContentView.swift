@@ -16,17 +16,15 @@ struct ContentView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            titlebarStrip
+        ZStack {
+            ambientSurface
+                .ignoresSafeArea()
 
-            ZStack {
-                ambientSurface
-
-                VStack(spacing: 0) {
-                    topBar
-                        .padding(.horizontal, 24)
-                        .padding(.top, 18)
-                        .padding(.bottom, 14)
+            VStack(spacing: 0) {
+                topBar
+                    .padding(.horizontal, 24)
+                    .padding(.top, max(viewModel.titlebarHeight + 4, 34))
+                    .padding(.bottom, 14)
 
                 HStack(spacing: 18) {
                     pairingCard
@@ -129,33 +127,8 @@ struct ContentView: View {
             handleFileDrop(providers: providers)
             return true
         }
-        }
         .ignoresSafeArea(.container, edges: .top)
         .preferredColorScheme(viewModel.isDarkTheme ? .dark : .light)
-    }
-
-    private var titlebarStrip: some View {
-        VStack(spacing: 0) {
-            ZStack {
-                viewModel.isDarkTheme
-                    ? Color(red: 0.088, green: 0.088, blue: 0.094)
-                    : Color(red: 0.922, green: 0.925, blue: 0.937)
-
-                Text("Droply")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(
-                        viewModel.isDarkTheme
-                            ? Color.white.opacity(0.84)
-                            : Color.black.opacity(0.76)
-                    )
-            }
-            .frame(height: max(viewModel.titlebarHeight - 1, 27))
-
-            Rectangle()
-                .fill(viewModel.isDarkTheme ? Color.white.opacity(0.08) : Color.black.opacity(0.08))
-                .frame(height: 1)
-        }
-        .allowsHitTesting(false)
     }
 
     private func handleFileDrop(providers: [NSItemProvider]) {

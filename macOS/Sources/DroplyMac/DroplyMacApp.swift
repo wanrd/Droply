@@ -48,6 +48,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
             }
             window.titlebarAppearsTransparent = true
             window.titleVisibility = .hidden
+            window.isMovableByWindowBackground = true
+            window.backgroundColor = NSColor(
+                isDark
+                    ? Color(red: 0.032, green: 0.032, blue: 0.036)
+                    : Color(red: 0.952, green: 0.962, blue: 0.984)
+            )
             let resolvedTitlebarHeight = window.standardWindowButton(.closeButton)?.superview?.frame.height ?? 32
             if resolvedTitlebarHeight >= 24, abs(viewModel.titlebarHeight - resolvedTitlebarHeight) > 0.5 {
                 viewModel.titlebarHeight = resolvedTitlebarHeight
@@ -115,16 +121,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
         overlay.wantsLayer = true
         overlay.layer?.contents = cgImage
         overlay.layer?.contentsGravity = .resize
+        overlay.layer?.drawsAsynchronously = true
 
         // Non-flipped AppKit coordinates: originate the reveal directly from the theme
-        // toggle button center and sweep radially across the whole window and titlebar.
+        // toggle button center and sweep radially across the whole window immediately.
         let origin = resolvedThemeRevealOrigin(in: bounds, viewModel: viewModel)
-        let startPath = makeRevealCutoutPath(in: bounds, origin: origin, radius: 4)
+        let startPath = makeRevealCutoutPath(in: bounds, origin: origin, radius: 20)
 
         let maskLayer = CAShapeLayer()
         maskLayer.frame = bounds
         maskLayer.fillRule = .evenOdd
         maskLayer.fillColor = NSColor.black.cgColor
+        maskLayer.drawsAsynchronously = true
         maskLayer.path = startPath
         overlay.layer?.mask = maskLayer
 
@@ -134,14 +142,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
         let token = themeTransitionToken
         activeThemeOverlay = overlay
 
-        // Flip AppKit appearance & SwiftUI palette together underneath the masked snapshot.
+        // Flip AppKit appearance & SwiftUI palette together underneath the masked snapshot
+        // without blocking on a synchronous layout pass.
+        window.backgroundColor = NSColor(
+            nextDark
+                ? Color(red: 0.032, green: 0.032, blue: 0.036)
+                : Color(red: 0.952, green: 0.962, blue: 0.984)
+        )
         window.appearance = NSAppearance(named: nextDark ? .darkAqua : .aqua)
         var tx = Transaction()
         tx.disablesAnimations = true
         withTransaction(tx) {
             viewModel.isDarkTheme = nextDark
         }
-        hostView.layoutSubtreeIfNeeded()
 
         animateRadialThemeReveal(token: token, origin: origin)
     }
@@ -185,7 +198,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
         }
 
         let bounds = currentOverlay.bounds
-        let startPath = makeRevealCutoutPath(in: bounds, origin: origin, radius: 4)
+        let startPath = makeRevealCutoutPath(in: bounds, origin: origin, radius: 20)
         let corners = [
             CGPoint(x: bounds.minX, y: bounds.minY),
             CGPoint(x: bounds.maxX, y: bounds.minY),
@@ -205,8 +218,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
         let pathAnim = CABasicAnimation(keyPath: "path")
         pathAnim.fromValue = startPath
         pathAnim.toValue = endPath
-        pathAnim.duration = 0.48
-        pathAnim.timingFunction = CAMediaTimingFunction(controlPoints: 0.25, 0.45, 0.22, 1.0)
+        pathAnim.duration = 0.34
+        pathAnim.timingFunction = CAMediaTimingFunction(controlPoints: 0.16, 1.0, 0.30, 1.0)
         activeMask.path = endPath
         activeMask.add(pathAnim, forKey: "radialThemeReveal")
         CATransaction.commit()
@@ -628,6 +641,6 @@ struct DroplyMacApp: App {
                     }
                 )
         }
-        .windowStyle(.titleBar)
+        .windowStyle(.hiddenTitleBar)
     }
 }
