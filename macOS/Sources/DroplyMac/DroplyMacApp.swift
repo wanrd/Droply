@@ -6,9 +6,8 @@ import DroplyCore
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNUserNotificationCenterDelegate {
-    private weak var viewModel: DroplyViewModel?
-    private weak var mainWindow: NSWindow?
-    private var openMainWindowAction: (() -> Void)?
+    private var viewModel: DroplyViewModel?
+    private var mainWindow: NSWindow?
     private var statusItem: NSStatusItem?
     private var statusPopover: NSPopover?
     private var lastStatusTitle: String?
@@ -24,52 +23,66 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
-        NSApp.activate(ignoringOtherApps: true)
+        let vm = DroplyViewModel()
+        self.viewModel = vm
+        ensureMainWindow(viewModel: vm)
         setupStatusItem()
         registerWindowObservers()
         configureUserNotificationsIfBundled()
+        mainWindow?.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
         viewModel?.checkForUpdates(userInitiated: false)
     }
 
-    func attach(
-        viewModel: DroplyViewModel,
-        window: NSWindow?,
-        isDark: Bool,
-        openMainWindow: @escaping () -> Void
-    ) {
-        self.viewModel = viewModel
-        if let window {
-            self.mainWindow = window
-            if !window.styleMask.contains(.fullSizeContentView) {
-                window.styleMask.insert(.fullSizeContentView)
-            }
-            window.titlebarAppearsTransparent = true
-            window.titleVisibility = .hidden
-            window.titlebarSeparatorStyle = .none
-            window.isMovableByWindowBackground = true
-            [.closeButton, .miniaturizeButton, .zoomButton].forEach {
-                window.standardWindowButton($0)?.isHidden = false
-            }
-            window.backgroundColor = NSColor(
-                isDark
-                    ? Color(red: 0.032, green: 0.032, blue: 0.036)
-                    : Color(red: 0.952, green: 0.962, blue: 0.984)
-            )
-            let resolvedTitlebarHeight = window.standardWindowButton(.closeButton)?.superview?.frame.height ?? 32
-            if resolvedTitlebarHeight >= 24, abs(viewModel.titlebarHeight - resolvedTitlebarHeight) > 0.5 {
-                viewModel.titlebarHeight = resolvedTitlebarHeight
-            }
-            let desiredName: NSAppearance.Name = isDark ? .darkAqua : .aqua
-            if window.appearance?.name != desiredName {
-                window.appearance = NSAppearance(named: desiredName)
-            }
+    private func ensureMainWindow(viewModel: DroplyViewModel) {
+        if let existing = mainWindow {
+            attachCallbacks(viewModel: viewModel, isDark: viewModel.isDarkTheme)
+            existing.makeKeyAndOrderFront(nil)
+            return
         }
+
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 920, height: 640),
+            styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+            backing: .buffered,
+            defer: false
+        )
+        window.isReleasedWhenClosed = false
+        window.minSize = NSSize(width: 820, height: 592)
+        window.center()
+        window.title = "Droply"
+        window.titlebarAppearsTransparent = true
+        window.titleVisibility = .hidden
+        window.titlebarSeparatorStyle = .none
+        window.isMovableByWindowBackground = true
+
+        let isDark = viewModel.isDarkTheme
+        window.appearance = NSAppearance(named: isDark ? .darkAqua : .aqua)
+        window.backgroundColor = NSColor(
+            isDark
+                ? Color(red: 0.032, green: 0.032, blue: 0.036)
+                : Color(red: 0.952, green: 0.962, blue: 0.984)
+        )
+
+        let hostView = NSHostingView(rootView: ContentView(viewModel: viewModel))
+        hostView.autoresizingMask = [.width, .height]
+        window.contentView = hostView
+
+        if let resolvedTitlebarHeight = window.standardWindowButton(.closeButton)?.superview?.frame.height,
+           resolvedTitlebarHeight >= 24 {
+            viewModel.titlebarHeight = resolvedTitlebarHeight
+        }
+
+        self.mainWindow = window
+        attachCallbacks(viewModel: viewModel, isDark: isDark)
+    }
+
+    private func attachCallbacks(viewModel: DroplyViewModel, isDark: Bool) {
         toastController.updateTheme(isDark: isDark)
         statusPopover?.appearance = NSAppearance(named: isDark ? .darkAqua : .aqua)
-        self.openMainWindowAction = openMainWindow
         viewModel.onRequestShowMainWindow = { [weak self] in
             self?.showMainWindow()
         }
@@ -154,6 +167,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
                 : Color(red: 0.952, green: 0.962, blue: 0.984)
         )
         window.appearance = NSAppearance(named: nextDark ? .darkAqua : .aqua)
+        toastController.updateTheme(isDark: nextDark)
+        statusPopover?.appearance = NSAppearance(named: nextDark ? .darkAqua : .aqua)
         var tx = Transaction()
         tx.disablesAnimations = true
         withTransaction(tx) {
@@ -295,13 +310,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
 
     func showMainWindow() {
         statusPopover?.performClose(nil)
-        if let window = resolvedMainWindow(), (window.isVisible || window.isMiniaturized) {
+        if let viewModel {
+            ensureMainWindow(viewModel: viewModel)
+        }
+        if let window = resolvedMainWindow() {
             if window.isMiniaturized {
                 window.deminiaturize(nil)
             }
             window.makeKeyAndOrderFront(nil)
-        } else {
-            openMainWindowAction?()
         }
         NSApp.activate(ignoringOtherApps: true)
         updateStatusItemAppearance()
@@ -583,44 +599,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
     }
 }
 
-private struct WindowHookView: NSViewRepresentable {
-    let isDarkTheme: Bool
-    let onWindowResolved: (NSWindow?, Bool) -> Void
-
-    func makeNSView(context: Context) -> NSView {
-        let view = HookNSView()
-        view.onWindowResolved = { window in
-            onWindowResolved(window, isDarkTheme)
-        }
-        return view
-    }
-
-    func updateNSView(_ nsView: NSView, context: Context) {
-        if let hookView = nsView as? HookNSView {
-            hookView.onWindowResolved = { window in
-                onWindowResolved(window, isDarkTheme)
-            }
-            if hookView.window !== hookView.lastAttachedWindow {
-                hookView.lastAttachedWindow = hookView.window
-                DispatchQueue.main.async {
-                    onWindowResolved(hookView.window, isDarkTheme)
-                }
-            }
-        }
-    }
-
-    private final class HookNSView: NSView {
-        var onWindowResolved: ((NSWindow?) -> Void)?
-        weak var lastAttachedWindow: NSWindow?
-
-        override func viewDidMoveToWindow() {
-            super.viewDidMoveToWindow()
-            lastAttachedWindow = window
-            onWindowResolved?(window)
-        }
-    }
-}
-
 private final class ThemeSnapshotOverlayView: NSView {
     override func hitTest(_ point: NSPoint) -> NSView? {
         nil
@@ -630,21 +608,10 @@ private final class ThemeSnapshotOverlayView: NSView {
 @main
 struct DroplyMacApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @StateObject private var viewModel = DroplyViewModel()
-    @Environment(\.openWindow) private var openWindow
 
     var body: some Scene {
-        Window("Droply", id: "main") {
-            ContentView(viewModel: viewModel)
-                .frame(minWidth: 820, minHeight: 592)
-                .background(
-                    WindowHookView(isDarkTheme: viewModel.isDarkTheme) { window, isDark in
-                        appDelegate.attach(viewModel: viewModel, window: window, isDark: isDark) {
-                            openWindow(id: "main")
-                        }
-                    }
-                )
+        Settings {
+            EmptyView()
         }
-        .windowStyle(.titleBar)
     }
 }
