@@ -188,75 +188,54 @@
     let autoTimer = 0;
     let isInView = false;
 
-    function buildFaceChars(currWord, nextWord) {
-      const currChars = Array.from(currWord);
-      const nextChars = nextWord ? Array.from(nextWord) : null;
-      const len = nextChars ? Math.max(currChars.length, nextChars.length) : currChars.length;
-      const wordWrap = document.createElement('span');
-      wordWrap.className = 'text-3d-flip-word';
-      wordWrap.setAttribute('aria-hidden', 'true');
-
-      const charEls = [];
-      for (let i = 0; i < len; i++) {
-        const charBox = document.createElement('span');
-        charBox.className = 'text-3d-flip-char';
-        charBox.style.setProperty('--flip-i', String(i));
-
-        const front = document.createElement('span');
-        const hasCurr = i < currChars.length;
-        front.className = hasCurr
-          ? 'text-3d-flip-face text-3d-flip-face--front'
-          : 'text-3d-flip-face text-3d-flip-face--front is-ghost';
-        front.textContent = hasCurr ? currChars[i] : nextChars[i] || '';
-        charBox.appendChild(front);
-
-        if (nextChars) {
-          const next = document.createElement('span');
-          next.className = 'text-3d-flip-face text-3d-flip-face--next';
-          next.textContent = i < nextChars.length ? nextChars[i] : '';
-          charBox.appendChild(next);
-        }
-
-        wordWrap.appendChild(charBox);
-        charEls.push(charBox);
-      }
-
-      flipEl.textContent = '';
-      flipEl.appendChild(wordWrap);
-      return charEls;
+    function createWordLayer(word, extraClass) {
+      const layer = document.createElement('span');
+      layer.className = extraClass ? `text-3d-flip-layer ${extraClass}` : 'text-3d-flip-layer';
+      layer.setAttribute('aria-hidden', 'true');
+      Array.from(word).forEach((ch, idx) => {
+        const span = document.createElement('span');
+        span.className = 'text-3d-flip-ch';
+        span.style.setProperty('--flip-d', `${idx * 32}ms`);
+        span.textContent = ch;
+        layer.appendChild(span);
+      });
+      return layer;
     }
 
-    function renderIdle(idx) {
-      buildFaceChars(words[idx], null);
-    }
+    let activeLayer = createWordLayer(words[0]);
+    flipEl.textContent = '';
+    flipEl.appendChild(activeLayer);
 
     function triggerFlip() {
       if (isFlipping) return;
       const nextIdx = (currentIdx + 1) % words.length;
       if (prefersReducedMotion) {
         currentIdx = nextIdx;
-        renderIdle(currentIdx);
+        activeLayer = createWordLayer(words[currentIdx]);
+        flipEl.textContent = '';
+        flipEl.appendChild(activeLayer);
         return;
       }
 
       isFlipping = true;
-      const currWord = words[currentIdx];
+      const outgoing = activeLayer;
+      outgoing.classList.add('text-3d-flip-layer--leaving');
+
       const nextWord = words[nextIdx];
-      const charEls = buildFaceChars(currWord, nextWord);
+      const incoming = createWordLayer(nextWord, 'text-3d-flip-layer--incoming text-3d-flip-layer--entering');
+      flipEl.appendChild(incoming);
 
-      void flipEl.offsetWidth;
-      charEls.forEach((el) => el.classList.add('is-flipping'));
-
-      const totalMs = 540 + Math.max(0, charEls.length - 1) * 38;
+      const maxChars = Math.max(words[currentIdx].length, nextWord.length);
+      const totalMs = 540 + Math.max(0, maxChars - 1) * 32;
       clearTimeout(flipFinishTimer);
       flipFinishTimer = window.setTimeout(() => {
+        outgoing.remove();
+        incoming.classList.remove('text-3d-flip-layer--incoming', 'text-3d-flip-layer--entering');
+        activeLayer = incoming;
         currentIdx = nextIdx;
-        renderIdle(currentIdx);
         isFlipping = false;
       }, totalMs);
     }
-
-    renderIdle(0);
 
     const parentHeadline = flipEl.closest('.manifesto-text') || flipEl;
     parentHeadline.addEventListener('mouseenter', () => {

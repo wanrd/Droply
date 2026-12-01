@@ -399,63 +399,78 @@ section[id] {
   color: #ffffff;
 }
 
-/* Magic UI Text3DFlip */
+/* Magic UI Text3DFlip (fixed single line, zero snap/flicker) */
 .text-3d-flip {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 1.24em;
+  line-height: 1.24em;
+  margin-top: 2px;
+  perspective: 820px;
+}
+
+.text-3d-flip-layer {
   display: inline-flex;
   align-items: baseline;
-  vertical-align: baseline;
-  perspective: 900px;
-}
-
-.text-3d-flip-word {
-  display: inline-flex;
   white-space: nowrap;
-}
-
-.text-3d-flip-char {
-  position: relative;
-  display: inline-block;
   height: 1.24em;
   line-height: 1.24em;
-  transform-style: preserve-3d;
-  -webkit-transform-style: preserve-3d;
-  transform: translateZ(-0.62em) rotateX(0deg);
 }
 
-.text-3d-flip-char.is-flipping {
-  transform: translateZ(-0.62em) rotateX(90deg);
-  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: calc(var(--flip-i, 0) * 38ms);
+.text-3d-flip-layer--incoming {
+  position: absolute;
+  left: 0;
+  top: 0;
 }
 
-.text-3d-flip-face {
+.text-3d-flip-ch {
   display: inline-block;
-  height: 1.24em;
-  line-height: 1.24em;
+  transform-origin: 50% 50% -0.45em;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
 
-.text-3d-flip-face--front {
-  position: relative;
-  transform: translateZ(0.62em);
+.text-3d-flip-layer--leaving .text-3d-flip-ch {
+  animation: text3dFlipOut 0.44s cubic-bezier(0.32, 0.08, 0.24, 1) var(--flip-d, 0ms) both;
 }
 
-.text-3d-flip-face--front.is-ghost {
-  opacity: 0;
+.text-3d-flip-layer--entering .text-3d-flip-ch {
+  animation: text3dFlipIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) var(--flip-d, 0ms) both;
 }
 
-.text-3d-flip-face--next {
-  position: absolute;
-  top: 0;
-  left: 0;
-  color: #ffffff;
-  transform: rotateX(-90deg) translateZ(0.62em);
+@keyframes text3dFlipOut {
+  0% {
+    opacity: 1;
+    transform: rotateX(0deg);
+  }
+  72% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+    transform: rotateX(86deg);
+  }
+}
+
+@keyframes text3dFlipIn {
+  0% {
+    opacity: 0;
+    transform: rotateX(-86deg);
+  }
+  28% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: rotateX(0deg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .text-3d-flip-char.is-flipping {
-    transition: none;
+  .text-3d-flip-layer--leaving .text-3d-flip-ch,
+  .text-3d-flip-layer--entering .text-3d-flip-ch {
+    animation: none;
   }
 }
 
