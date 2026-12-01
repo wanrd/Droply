@@ -4,7 +4,8 @@
 
   const elements = {
     siteMeteors: document.getElementById('siteMeteors'),
-    topDock: document.getElementById('topDock')
+    topDock: document.getElementById('topDock'),
+    text3dFlip: document.getElementById('text3dFlip')
   };
 
   const revealObserver = new IntersectionObserver(
@@ -166,5 +167,126 @@
         rafId = 0;
       }
     }
+  })();
+
+  // =========================================================
+  // MAGIC UI TEXT 3D FLIP (STAGGERED PER-CHARACTER CUBE FLIP)
+  // =========================================================
+  (() => {
+    const flipEl = elements.text3dFlip;
+    if (!flipEl) return;
+
+    const words = (flipEl.dataset.flipWords || '')
+      .split(',')
+      .map((w) => w.trim())
+      .filter(Boolean);
+    if (words.length < 2) return;
+
+    let currentIdx = 0;
+    let isFlipping = false;
+    let flipFinishTimer = 0;
+    let autoTimer = 0;
+    let isInView = false;
+
+    function buildFaceChars(currWord, nextWord) {
+      const currChars = Array.from(currWord);
+      const nextChars = nextWord ? Array.from(nextWord) : null;
+      const len = nextChars ? Math.max(currChars.length, nextChars.length) : currChars.length;
+      const wordWrap = document.createElement('span');
+      wordWrap.className = 'text-3d-flip-word';
+      wordWrap.setAttribute('aria-hidden', 'true');
+
+      const charEls = [];
+      for (let i = 0; i < len; i++) {
+        const charBox = document.createElement('span');
+        charBox.className = 'text-3d-flip-char';
+        charBox.style.setProperty('--flip-i', String(i));
+
+        const front = document.createElement('span');
+        const hasCurr = i < currChars.length;
+        front.className = hasCurr
+          ? 'text-3d-flip-face text-3d-flip-face--front'
+          : 'text-3d-flip-face text-3d-flip-face--front is-ghost';
+        front.textContent = hasCurr ? currChars[i] : nextChars[i] || '';
+        charBox.appendChild(front);
+
+        if (nextChars) {
+          const next = document.createElement('span');
+          next.className = 'text-3d-flip-face text-3d-flip-face--next';
+          next.textContent = i < nextChars.length ? nextChars[i] : '';
+          charBox.appendChild(next);
+        }
+
+        wordWrap.appendChild(charBox);
+        charEls.push(charBox);
+      }
+
+      flipEl.textContent = '';
+      flipEl.appendChild(wordWrap);
+      return charEls;
+    }
+
+    function renderIdle(idx) {
+      buildFaceChars(words[idx], null);
+    }
+
+    function triggerFlip() {
+      if (isFlipping) return;
+      const nextIdx = (currentIdx + 1) % words.length;
+      if (prefersReducedMotion) {
+        currentIdx = nextIdx;
+        renderIdle(currentIdx);
+        return;
+      }
+
+      isFlipping = true;
+      const currWord = words[currentIdx];
+      const nextWord = words[nextIdx];
+      const charEls = buildFaceChars(currWord, nextWord);
+
+      void flipEl.offsetWidth;
+      charEls.forEach((el) => el.classList.add('is-flipping'));
+
+      const totalMs = 540 + Math.max(0, charEls.length - 1) * 38;
+      clearTimeout(flipFinishTimer);
+      flipFinishTimer = window.setTimeout(() => {
+        currentIdx = nextIdx;
+        renderIdle(currentIdx);
+        isFlipping = false;
+      }, totalMs);
+    }
+
+    renderIdle(0);
+
+    const parentHeadline = flipEl.closest('.manifesto-text') || flipEl;
+    parentHeadline.addEventListener('mouseenter', () => {
+      if (!isFlipping) triggerFlip();
+    });
+
+    function startAutoCycle() {
+      if (autoTimer || prefersReducedMotion) return;
+      autoTimer = window.setInterval(() => {
+        if (isInView && !document.hidden) triggerFlip();
+      }, 2600);
+    }
+
+    function stopAutoCycle() {
+      if (!autoTimer) return;
+      clearInterval(autoTimer);
+      autoTimer = 0;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isInView = entries.some((entry) => entry.isIntersecting);
+        if (isInView) {
+          startAutoCycle();
+        } else {
+          stopAutoCycle();
+        }
+      },
+      { threshold: 0.25 }
+    );
+    observer.observe(flipEl);
   })();
 })();

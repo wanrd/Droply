@@ -383,7 +383,7 @@ section[id] {
 }
 
 .pair-copy {
-  max-width: 620px;
+  max-width: 680px;
 }
 
 .manifesto-text {
@@ -399,11 +399,73 @@ section[id] {
   color: #ffffff;
 }
 
+/* Magic UI Text3DFlip */
+.text-3d-flip {
+  display: inline-flex;
+  align-items: baseline;
+  vertical-align: baseline;
+  perspective: 900px;
+}
+
+.text-3d-flip-word {
+  display: inline-flex;
+  white-space: nowrap;
+}
+
+.text-3d-flip-char {
+  position: relative;
+  display: inline-block;
+  height: 1.24em;
+  line-height: 1.24em;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transform: translateZ(-0.62em) rotateX(0deg);
+}
+
+.text-3d-flip-char.is-flipping {
+  transform: translateZ(-0.62em) rotateX(90deg);
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--flip-i, 0) * 38ms);
+}
+
+.text-3d-flip-face {
+  display: inline-block;
+  height: 1.24em;
+  line-height: 1.24em;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.text-3d-flip-face--front {
+  position: relative;
+  transform: translateZ(0.62em);
+}
+
+.text-3d-flip-face--front.is-ghost {
+  opacity: 0;
+}
+
+.text-3d-flip-face--next {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: #ffffff;
+  transform: rotateX(-90deg) translateZ(0.62em);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text-3d-flip-char.is-flipping {
+    transition: none;
+  }
+}
+
 .pair-note {
-  margin-top: 20px;
-  max-width: 540px;
-  font-size: 0.98rem;
-  color: var(--text-muted);
+  margin-top: 22px;
+  max-width: 650px;
+  font-size: 1.03rem;
+  font-weight: 400;
+  letter-spacing: 0.004em;
+  color: rgba(255, 255, 255, 0.86);
   line-height: 1.6;
 }
 
