@@ -4,19 +4,12 @@
   const smootherstep = (x) => x * x * x * (x * (x * 6 - 15) + 10);
 
   const elements = {
-    heroSection: document.getElementById('hero'),
     siteMeteors: document.getElementById('siteMeteors'),
-    heroCenterpiece: document.getElementById('heroCenterpiece'),
-    heroBottomBar: document.getElementById('heroBottomBar'),
     topDock: document.getElementById('topDock'),
     smoothCursor: document.getElementById('smoothCursor'),
-    progressiveBlurTop: document.getElementById('progressiveBlurTop'),
-    progressiveBlurBottom: document.getElementById('progressiveBlurBottom'),
-    marqueeSection: document.querySelector('.marquee-section'),
-    footerMonument: document.getElementById('footerMonument'),
-    footerWordmark: document.getElementById('footerWordmark'),
-    footerInteractiveGrid: document.getElementById('footerInteractiveGrid'),
-    footerGridHoverGroup: document.getElementById('footerGridHoverGroup')
+    edgeFadeTop: document.getElementById('edgeFadeTop'),
+    edgeFadeBottom: document.getElementById('edgeFadeBottom'),
+    marqueeSection: document.querySelector('.marquee-section')
   };
 
   const revealObserver = new IntersectionObserver(
@@ -96,7 +89,7 @@
     const container = elements.siteMeteors;
     if (!container || prefersReducedMotion) return;
 
-    const METEOR_COUNT = window.innerWidth < 768 ? 9 : 18;
+    const METEOR_COUNT = window.innerWidth < 768 ? 5 : 11;
     const fragment = document.createDocumentFragment();
 
     for (let i = 0; i < METEOR_COUNT; i++) {
@@ -267,79 +260,33 @@
   }
 
   // =========================================================
-  // EVENT-DRIVEN SCROLL SYNC (NO ALWAYS-ON RAF LOOP)
+  // LIGHTWEIGHT EDGE SCRIM VISIBILITY ON SCROLL
   // =========================================================
-  let cachedVh = window.innerHeight || 900;
   let cachedMaxScroll = 0;
-  let cachedHeroHeight = 860;
-  let cachedFooterTop = 0;
-  let cachedFooterHeight = 320;
-  let lastTopBlurOpacity = '';
-  let lastBottomBlurOpacity = '';
+  let lastTopVisible = null;
+  let lastBottomVisible = null;
   let scrollRafId = 0;
 
   function measureLayout() {
-    cachedVh = window.innerHeight || 900;
-    cachedMaxScroll = Math.max(0, document.documentElement.scrollHeight - cachedVh);
-    if (elements.heroSection) {
-      cachedHeroHeight = Math.max(1, elements.heroSection.offsetHeight);
-    }
-    if (elements.footerMonument) {
-      cachedFooterTop = elements.footerMonument.offsetTop;
-      cachedFooterHeight = Math.max(1, elements.footerMonument.offsetHeight);
-    }
-    applyScrollState(window.scrollY);
+    const vh = window.innerHeight || 900;
+    cachedMaxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
+    applyEdgeFades(window.scrollY);
   }
 
-  function updateHeroStage(scrollY) {
-    if (!elements.heroSection) return;
-    const total = Math.max(1, cachedHeroHeight * 0.75);
-    const p = clamp(scrollY / total, 0, 1);
-    const ease = smootherstep(p);
-
-    if (elements.heroCenterpiece) {
-      elements.heroCenterpiece.style.transform = `translate3d(0, ${lerp(0, -28, ease).toFixed(1)}px, 0)`;
-      elements.heroCenterpiece.style.opacity = `${clamp(1 - ease * 0.72, 0.28, 1).toFixed(3)}`;
-    }
-    if (elements.heroBottomBar) {
-      elements.heroBottomBar.style.transform = `translate3d(0, ${lerp(0, -18, ease).toFixed(1)}px, 0)`;
-      elements.heroBottomBar.style.opacity = `${clamp(1 - ease * 0.9, 0.1, 1).toFixed(3)}`;
-    }
-  }
-
-  function updateProgressiveBlur(scrollY) {
-    if (elements.progressiveBlurTop) {
-      const topOpacity = clamp(scrollY / 80, 0, 1).toFixed(2);
-      if (topOpacity !== lastTopBlurOpacity) {
-        lastTopBlurOpacity = topOpacity;
-        elements.progressiveBlurTop.style.opacity = topOpacity;
+  function applyEdgeFades(scrollY) {
+    if (elements.edgeFadeTop) {
+      const showTop = scrollY > 36;
+      if (showTop !== lastTopVisible) {
+        lastTopVisible = showTop;
+        elements.edgeFadeTop.style.opacity = showTop ? '1' : '0';
       }
     }
-    if (elements.progressiveBlurBottom) {
-      const remaining = Math.max(0, cachedMaxScroll - scrollY);
-      const bottomOpacity = (cachedMaxScroll > 80 ? clamp(remaining / 140, 0, 1) : 0).toFixed(2);
-      if (bottomOpacity !== lastBottomBlurOpacity) {
-        lastBottomBlurOpacity = bottomOpacity;
-        elements.progressiveBlurBottom.style.opacity = bottomOpacity;
+    if (elements.edgeFadeBottom) {
+      const showBottom = cachedMaxScroll > 80 && cachedMaxScroll - scrollY > 72;
+      if (showBottom !== lastBottomVisible) {
+        lastBottomVisible = showBottom;
+        elements.edgeFadeBottom.style.opacity = showBottom ? '1' : '0';
       }
-    }
-  }
-
-  function updateFooterMonument(scrollY) {
-    if (!elements.footerMonument || !elements.footerWordmark) return;
-    const rectTop = cachedFooterTop - scrollY;
-    const p = clamp((cachedVh - rectTop) / Math.max(1, cachedFooterHeight * 0.78), 0, 1);
-    elements.footerWordmark.style.transform = `translate3d(0, ${lerp(18, 0, p).toFixed(1)}px, 0) scaleX(0.82)`;
-    elements.footerWordmark.style.opacity = `${lerp(0.45, 1.0, p).toFixed(3)}`;
-  }
-
-  function applyScrollState(scrollY) {
-    if (scrollY <= cachedHeroHeight + 160) {
-      updateHeroStage(scrollY);
-    }
-    updateProgressiveBlur(scrollY);
-    if (scrollY + cachedVh >= cachedFooterTop - 120) {
-      updateFooterMonument(scrollY);
     }
   }
 
@@ -347,7 +294,7 @@
     if (scrollRafId) return;
     scrollRafId = requestAnimationFrame(() => {
       scrollRafId = 0;
-      applyScrollState(window.scrollY);
+      applyEdgeFades(window.scrollY);
     });
   }
 
@@ -358,76 +305,4 @@
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(measureLayout);
   }
-
-  // =========================================================
-  // FOOTER INTERACTIVE GRID PATTERN (1 PATTERN + 6 POOLED CELLS)
-  // =========================================================
-  (() => {
-    const svg = elements.footerInteractiveGrid;
-    const hoverGroup = elements.footerGridHoverGroup;
-    const footer = elements.footerMonument;
-    if (!svg || !hoverGroup || !footer || !supportsHoverMagnify) return;
-
-    const SVG_NS = 'http://www.w3.org/2000/svg';
-    const CELL = 40;
-    const POOL_SIZE = 6;
-    const pool = [];
-    let poolIndex = 0;
-    let lastCellKey = '';
-
-    for (let i = 0; i < POOL_SIZE; i++) {
-      const tile = document.createElementNS(SVG_NS, 'rect');
-      tile.setAttribute('class', 'footer-grid-highlight');
-      tile.setAttribute('width', String(CELL));
-      tile.setAttribute('height', String(CELL));
-      hoverGroup.appendChild(tile);
-      pool.push({ el: tile, timer: 0 });
-    }
-
-    let ctmInv = null;
-    function invalidateMatrix() {
-      ctmInv = null;
-    }
-    window.addEventListener('scroll', invalidateMatrix, { passive: true });
-    window.addEventListener('resize', invalidateMatrix, { passive: true });
-
-    footer.addEventListener(
-      'pointermove',
-      (e) => {
-        if (e.pointerType === 'touch') return;
-        if (!ctmInv) {
-          const ctm = svg.getScreenCTM();
-          if (!ctm) return;
-          ctmInv = ctm.inverse();
-        }
-        const pt = svg.createSVGPoint();
-        pt.x = e.clientX;
-        pt.y = e.clientY;
-        const local = pt.matrixTransform(ctmInv);
-        const col = Math.floor(local.x / CELL);
-        const row = Math.floor(local.y / CELL);
-        const key = `${col}:${row}`;
-        if (key === lastCellKey) return;
-        lastCellKey = key;
-
-        const slot = pool[poolIndex];
-        poolIndex = (poolIndex + 1) % POOL_SIZE;
-        if (slot.timer) clearTimeout(slot.timer);
-
-        slot.el.setAttribute('x', String(col * CELL));
-        slot.el.setAttribute('y', String(row * CELL));
-        slot.el.classList.add('is-lit');
-        slot.timer = setTimeout(() => {
-          slot.el.classList.remove('is-lit');
-          slot.timer = 0;
-        }, 120);
-      },
-      { passive: true }
-    );
-
-    footer.addEventListener('pointerleave', () => {
-      lastCellKey = '';
-      ctmInv = null;
-    });
-  })();
 })();

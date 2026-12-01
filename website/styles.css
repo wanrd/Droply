@@ -43,68 +43,31 @@ main,
 }
 
 /* =========================================================
-   PROGRESSIVE BLUR (ULTRA-LIGHTWEIGHT 2-LAYER EDGE BLUR)
+   LIGHTWEIGHT EDGE GRADIENT SCRIMS (0 BACKDROP BLUR COST)
    ========================================================= */
-.progressive-blur {
+.edge-fade {
   position: fixed;
   left: 0;
   right: 0;
   pointer-events: none;
-  contain: layout style;
 }
 
-.progressive-blur--top {
+.edge-fade--top {
   top: 0;
-  height: clamp(68px, 9vh, 88px);
+  height: 76px;
   z-index: 75;
   opacity: 0;
-  --pb-dir: to top;
+  background: linear-gradient(to bottom, rgba(8, 8, 8, 0.86) 0%, rgba(8, 8, 8, 0.42) 55%, transparent 100%);
+  transition: opacity 0.18s ease;
 }
 
-.progressive-blur--bottom {
+.edge-fade--bottom {
   bottom: 0;
-  height: clamp(56px, 8vh, 84px);
+  height: 64px;
   z-index: 65;
   opacity: 1;
-  --pb-dir: to bottom;
-}
-
-.progressive-blur::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  background: linear-gradient(var(--pb-dir), transparent 16%, rgba(8, 8, 8, 0.44) 100%);
-}
-
-.pb-layer {
-  position: absolute;
-  inset: 0;
-}
-
-.pb-layer:nth-child(1) {
-  z-index: 1;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  -webkit-mask-image: linear-gradient(var(--pb-dir), transparent 0%, #000 32%, #000 60%, transparent 86%);
-  mask-image: linear-gradient(var(--pb-dir), transparent 0%, #000 32%, #000 60%, transparent 86%);
-}
-
-.pb-layer:nth-child(2) {
-  z-index: 2;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  -webkit-mask-image: linear-gradient(var(--pb-dir), transparent 44%, #000 78%, #000 100%);
-  mask-image: linear-gradient(var(--pb-dir), transparent 44%, #000 78%, #000 100%);
-}
-
-@media (max-width: 768px), (hover: none) {
-  .pb-layer {
-    display: none;
-  }
-  .progressive-blur::after {
-    background: linear-gradient(var(--pb-dir), transparent 0%, rgba(8, 8, 8, 0.42) 48%, rgba(8, 8, 8, 0.88) 100%);
-  }
+  background: linear-gradient(to top, rgba(8, 8, 8, 0.86) 0%, rgba(8, 8, 8, 0.36) 55%, transparent 100%);
+  transition: opacity 0.18s ease;
 }
 
 /* =========================================================
@@ -128,8 +91,6 @@ html.has-smooth-cursor select {
   z-index: 9999;
   pointer-events: none;
   opacity: 0;
-  will-change: transform, opacity;
-  transition: opacity 0.12s ease;
 }
 
 .smooth-cursor.is-visible {
@@ -138,7 +99,7 @@ html.has-smooth-cursor select {
 
 .smooth-cursor svg {
   display: block;
-  transform: scale(0.5);
+  transform: rotate(-28deg) scale(0.5);
   transform-origin: 50% 10%;
 }
 
@@ -180,14 +141,21 @@ section[id] {
   gap: 4px;
   height: 56px;
   padding: 8px 10px;
-  border-radius: 18px;
-  background: rgba(12, 13, 18, 0.84);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.11) 0%,
+    rgba(255, 255, 255, 0.04) 48%,
+    rgba(12, 13, 18, 0.28) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.22);
   box-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.48),
-    0 1px 0 rgba(255, 255, 255, 0.08) inset;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+    0 14px 34px rgba(0, 0, 0, 0.42),
+    inset 0 1px 1px rgba(255, 255, 255, 0.55),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.14),
+    inset 0 0 18px rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(4px) saturate(135%);
+  -webkit-backdrop-filter: blur(4px) saturate(135%);
 }
 
 .dock-item {
@@ -202,7 +170,6 @@ section[id] {
   text-decoration: none;
   flex-shrink: 0;
   transition: background-color 0.2s ease, color 0.2s ease;
-  will-change: width, height;
 }
 
 .dock-item:hover {
@@ -279,19 +246,19 @@ section[id] {
   inset: 0;
   overflow: hidden;
   pointer-events: none;
+  contain: strict;
   z-index: 1;
 }
 
 .site-meteor {
   position: absolute;
   top: -36px;
-  width: 2.5px;
-  height: 2.5px;
+  width: 2px;
+  height: 2px;
   border-radius: 9999px;
-  background: rgba(212, 212, 216, 0.9);
+  background: rgba(212, 212, 216, 0.88);
   transform: rotate(var(--angle, 110deg));
   animation: site-meteor-fall var(--meteor-duration, 5s) linear var(--meteor-delay, 0s) infinite;
-  will-change: transform, opacity;
 }
 
 .site-meteor::before {
@@ -367,7 +334,6 @@ section[id] {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  will-change: transform, opacity;
 }
 
 .hero-wordmark {
@@ -384,7 +350,6 @@ section[id] {
   color: transparent;
   -webkit-text-fill-color: transparent;
   user-select: none;
-  will-change: transform, opacity;
 }
 
 .hero-bottom-bar {
@@ -393,7 +358,6 @@ section[id] {
   align-items: flex-end;
   gap: 28px;
   padding-top: 8px;
-  will-change: transform, opacity;
 }
 
 .hero-lead {
@@ -767,7 +731,6 @@ section[id] {
   letter-spacing: 0.04em;
   color: var(--text-muted);
   animation: marquee-scroll-left 34s linear infinite;
-  will-change: transform;
 }
 
 .marquee-track span {
@@ -973,82 +936,102 @@ section[id] {
 }
 
 /* =========================================================
-   MONUMENTAL NARROW FOOTER WORDMARK + INTERACTIVE GRID PATTERN
+   SIMPLE FOOTER WITH FOUR GRIDS (ACETERNITY UI STYLE)
    ========================================================= */
 .site-footer {
   position: relative;
-  padding-top: clamp(56px, 8vh, 96px);
-  padding-bottom: clamp(32px, 5vh, 56px);
+  padding: clamp(52px, 7vw, 88px) 0 clamp(28px, 4vw, 44px);
   border-top: 1px solid var(--border-subtle);
-  overflow: hidden;
-  contain: layout style;
+  background: rgba(8, 8, 8, 0.86);
 }
 
-.footer-grid-wrap {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  z-index: 1;
-  -webkit-mask-image: radial-gradient(min(60vw, 520px) circle at 50% 54%, #000 18%, rgba(0, 0, 0, 0.48) 58%, transparent 100%);
-  mask-image: radial-gradient(min(60vw, 520px) circle at 50% 54%, #000 18%, rgba(0, 0, 0, 0.48) 58%, transparent 100%);
+.footer-grid-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.1fr) minmax(0, 2fr);
+  gap: clamp(32px, 5vw, 72px);
+  padding-bottom: clamp(36px, 5vw, 56px);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
-.footer-grid-svg {
-  position: absolute;
-  left: -4%;
-  top: -36%;
-  width: 108%;
-  height: 200%;
-  transform: skewY(12deg);
+.footer-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.footer-logo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: #ffffff;
+}
+
+.footer-logo-img {
+  border-radius: 7px;
   display: block;
 }
 
-.footer-grid-highlight {
-  fill: rgba(209, 213, 219, 0.22);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 900ms ease-out;
-}
-
-.footer-grid-highlight.is-lit {
-  opacity: 1;
-  transition-duration: 75ms;
-}
-
-.footer-wordmark-wrap {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding-inline: 2vw;
-  overflow: visible;
-  pointer-events: none;
-  user-select: none;
-}
-
-.footer-wordmark {
-  font-family: var(--condensed);
-  font-weight: 700;
-  font-size: clamp(7.2rem, min(28vw, 44vh), 24rem);
-  line-height: 0.94;
-  padding: 0.04em 0.04em 0.14em;
-  transform: scaleX(0.82);
-  transform-origin: center center;
+.footer-logo-name {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 1.08rem;
+  font-weight: 600;
   letter-spacing: -0.02em;
-  text-align: center;
-  background: linear-gradient(
-    to bottom,
-    #f5f5f5 0%,
-    rgba(245, 245, 245, 0.88) 40%,
-    rgba(245, 245, 245, 0.22) 86%,
-    rgba(8, 8, 8, 0) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  will-change: transform, opacity;
+}
+
+.footer-tagline {
+  max-width: 300px;
+  font-size: 0.88rem;
+  line-height: 1.56;
+  color: var(--text-muted);
+}
+
+.footer-columns {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 40px);
+}
+
+.footer-col-title {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #f3f4f6;
+  margin-bottom: 14px;
+}
+
+.footer-col-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.footer-col-list a {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+.footer-col-list a:hover {
+  color: #ffffff;
+}
+
+.footer-bottom {
+  padding-top: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.footer-signature {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.62);
 }
 
 /* Scroll Reveal baseline */
@@ -1092,6 +1075,14 @@ section[id] {
   }
   .spec-row {
     grid-template-columns: 1fr;
+  }
+  .footer-grid-layout {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .footer-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 20px;
   }
 }
 
