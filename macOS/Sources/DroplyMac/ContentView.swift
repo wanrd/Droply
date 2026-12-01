@@ -1505,189 +1505,294 @@ private struct MacSettingsModal: View {
 
     @StateObject private var form = SettingsNameFormState()
 
+    private var dividerColor: Color {
+        isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.06)
+    }
+
+    private var groupFillColor: Color {
+        isDark ? Color.white.opacity(0.048) : Color.black.opacity(0.028)
+    }
+
+    private var groupStrokeColor: Color {
+        isDark ? Color.white.opacity(0.085) : Color.black.opacity(0.06)
+    }
+
     var body: some View {
         ZStack {
-            Color.black.opacity(isDark ? 0.34 : 0.18)
+            Color.black.opacity(isDark ? 0.38 : 0.20)
                 .ignoresSafeArea()
                 .contentShape(Rectangle())
                 .onTapGesture {
-                    viewModel.updateDeviceName(form.deviceName)
-                    onDismiss()
+                    dismissSettings()
                 }
 
-            VStack(alignment: .leading, spacing: 14) {
-                HStack {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(alignment: .center) {
                     Text("Настройки")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.system(size: 15.5, weight: .semibold))
                         .foregroundStyle(palette.textPrimary)
+
                     Spacer()
+
                     Button {
-                        viewModel.updateDeviceName(form.deviceName)
-                        onDismiss()
+                        dismissSettings()
                     } label: {
                         Image(systemName: "xmark")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.system(size: 10.5, weight: .semibold))
                             .foregroundStyle(palette.textSecondary)
-                            .padding(4)
+                            .frame(width: 24, height: 24)
+                            .background(
+                                Circle()
+                                    .fill(isDark ? Color.white.opacity(0.08) : Color.black.opacity(0.055))
+                            )
                     }
-                    .modifier(NativeGlassButtonModifier(shape: .circle, isDark: isDark, tint: nil))
+                    .buttonStyle(SettingsCompactButtonStyle())
                 }
+                .padding(.horizontal, 2)
 
-                VStack(spacing: 8) {
-                    // 1. Theme toggle moved here cleanly, still triggering radial ripple from its center
-                    settingsRow(icon: viewModel.isDarkTheme ? "sun.max.fill" : "moon.fill", title: "Тема оформления") {
-                        Button {
-                            viewModel.toggleTheme()
-                        } label: {
-                            HStack(spacing: 6) {
-                                ZStack {
-                                    Image(systemName: "sun.max.fill").hidden()
-                                    Image(systemName: viewModel.isDarkTheme ? "sun.max.fill" : "moon.fill")
-                                }
-                                .font(.system(size: 11.5, weight: .medium))
-                                .frame(width: 14, height: 14)
-
-                                ZStack(alignment: .center) {
-                                    Text("Светлая").hidden()
-                                    Text(viewModel.isDarkTheme ? "Светлая" : "Тёмная")
-                                }
-                                .font(.system(size: 12, weight: .medium))
-                            }
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
+                VStack(alignment: .leading, spacing: 14) {
+                    // Group 1: Appearance & Device Identity
+                    settingsSection(title: "Устройство и вид") {
+                        settingsRow(icon: "circle.lefthalf.filled", title: "Тема") {
+                            themeSegmentedControl
                         }
-                        .modifier(NativeGlassButtonModifier(shape: .capsule, isDark: isDark, tint: nil))
-                        .foregroundStyle(palette.textPrimary)
-                        .background(
-                            GeometryReader { geo in
-                                Color.clear
-                                    .onAppear {
-                                        let frame = geo.frame(in: .global)
-                                        viewModel.themeButtonCenter = CGPoint(x: frame.midX, y: frame.midY)
+
+                        settingsDivider
+
+                        settingsRow(icon: "desktopcomputer", title: "Имя Mac") {
+                            TextField("MacBook", text: $form.deviceName)
+                                .textFieldStyle(.plain)
+                                .font(.system(size: 12.5, weight: .medium))
+                                .foregroundStyle(palette.textPrimary)
+                                .multilineTextAlignment(.trailing)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5)
+                                .frame(width: 178)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                        .fill(isDark ? Color.white.opacity(0.065) : Color.black.opacity(0.045))
+                                )
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                        .stroke(groupStrokeColor, lineWidth: 0.75)
+                                )
+                                .onSubmit {
+                                    viewModel.updateDeviceName(form.deviceName)
+                                }
+                                .onChange(of: form.deviceName) { _, newValue in
+                                    let trimmed = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
+                                    if !trimmed.isEmpty {
+                                        viewModel.updateDeviceName(trimmed)
                                     }
-                                    .onChange(of: geo.frame(in: .global)) { _, frame in
-                                        viewModel.themeButtonCenter = CGPoint(x: frame.midX, y: frame.midY)
-                                    }
-                            }
-                        )
+                                }
+                        }
                     }
 
-                    // 2. Device name
-                    settingsRow(icon: "desktopcomputer", title: "Имя устройства") {
-                        TextField("MacBook", text: $form.deviceName)
-                            .textFieldStyle(.plain)
-                            .font(.system(size: 12.5, weight: .medium))
-                            .foregroundStyle(palette.textPrimary)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .frame(width: 165)
-                            .modifier(
-                                FrostedGlassSurfaceModifier(
-                                    shape: RoundedRectangle(cornerRadius: 9, style: .continuous),
-                                    isDark: isDark
+                    // Group 2: Transfer Preferences
+                    settingsSection(title: "Передача файлов") {
+                        settingsRow(
+                            icon: "folder",
+                            title: "Папка сохранения",
+                            subtitle: viewModel.destinationFolder.lastPathComponent
+                        ) {
+                            settingsPillButton(title: "Выбрать", highlighted: false) {
+                                viewModel.chooseDestinationFolderFromSettings()
+                            }
+                        }
+
+                        settingsDivider
+
+                        settingsRow(icon: "doc.on.doc", title: "Перезаписывать файлы") {
+                            Toggle(
+                                "",
+                                isOn: Binding(
+                                    get: { viewModel.overwriteExisting },
+                                    set: { viewModel.updateOverwriteExisting($0) }
                                 )
                             )
-                            .onSubmit {
-                                viewModel.updateDeviceName(form.deviceName)
-                            }
-                            .onChange(of: form.deviceName) { _, newValue in
-                                let trimmed = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
-                                if !trimmed.isEmpty {
-                                    viewModel.updateDeviceName(trimmed)
+                            .labelsHidden()
+                            .toggleStyle(.switch)
+                            .controlSize(.small)
+                        }
+
+                        settingsDivider
+
+                        settingsRow(icon: "checkmark.shield", title: "Подтверждать приём") {
+                            Toggle(
+                                "",
+                                isOn: Binding(
+                                    get: { viewModel.requireIncomingConfirmation },
+                                    set: { viewModel.updateRequireIncomingConfirmation($0) }
+                                )
+                            )
+                            .labelsHidden()
+                            .toggleStyle(.switch)
+                            .controlSize(.small)
+                        }
+                    }
+
+                    // Group 3: App Version & Updates
+                    settingsSection(title: "Приложение") {
+                        settingsRow(
+                            icon: "arrow.down.circle",
+                            title: "Обновление приложения",
+                            subtitle: viewModel.availableUpdate.map { "Доступна версия \($0.latestVersion)" }
+                                ?? "Версия \(viewModel.currentAppVersionLabel)"
+                        ) {
+                            settingsPillButton(
+                                title: viewModel.availableUpdate != nil
+                                    ? "Обновить"
+                                    : (viewModel.isCheckingForUpdates ? "Поиск…" : "Проверить"),
+                                highlighted: viewModel.availableUpdate != nil
+                            ) {
+                                if viewModel.availableUpdate != nil {
+                                    viewModel.showSettings = false
+                                    viewModel.presentUpdatePrompt()
+                                } else {
+                                    viewModel.checkForUpdates(userInitiated: true)
                                 }
                             }
-                    }
-
-                    // 3. Download folder
-                    settingsRow(
-                        icon: "folder",
-                        title: "Папка сохранения",
-                        subtitle: viewModel.destinationFolder.lastPathComponent
-                    ) {
-                        Button {
-                            viewModel.chooseDestinationFolderFromSettings()
-                        } label: {
-                            Text("Выбрать")
-                                .font(.system(size: 12, weight: .medium))
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
+                            .disabled(viewModel.isCheckingForUpdates)
                         }
-                        .modifier(NativeGlassButtonModifier(shape: .capsule, isDark: isDark, tint: nil))
-                        .foregroundStyle(palette.textPrimary)
-                    }
-
-                    // 4. Overwrite existing files
-                    settingsRow(icon: "doc.on.doc", title: "Перезаписывать файлы") {
-                        Toggle(
-                            "",
-                            isOn: Binding(
-                                get: { viewModel.overwriteExisting },
-                                set: { viewModel.updateOverwriteExisting($0) }
-                            )
-                        )
-                        .labelsHidden()
-                        .toggleStyle(.switch)
-                        .controlSize(.small)
-                    }
-
-                    // 5. Confirm incoming transfers
-                    settingsRow(icon: "checkmark.shield", title: "Подтверждать приём") {
-                        Toggle(
-                            "",
-                            isOn: Binding(
-                                get: { viewModel.requireIncomingConfirmation },
-                                set: { viewModel.updateRequireIncomingConfirmation($0) }
-                            )
-                        )
-                        .labelsHidden()
-                        .toggleStyle(.switch)
-                        .controlSize(.small)
-                    }
-
-                    // 6. Updates
-                    settingsRow(
-                        icon: "arrow.down.circle",
-                        title: "Обновление приложения",
-                        subtitle: viewModel.availableUpdate.map { "Доступна версия \($0.latestVersion)" }
-                            ?? "Версия \(viewModel.currentAppVersionLabel)"
-                    ) {
-                        Button {
-                            if viewModel.availableUpdate != nil {
-                                viewModel.showSettings = false
-                                viewModel.presentUpdatePrompt()
-                            } else {
-                                viewModel.checkForUpdates(userInitiated: true)
-                            }
-                        } label: {
-                            Text(
-                                viewModel.availableUpdate != nil
-                                    ? "Обновить"
-                                    : (viewModel.isCheckingForUpdates ? "Поиск..." : "Проверить")
-                            )
-                            .font(.system(size: 12, weight: .medium))
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                        }
-                        .modifier(
-                            NativeGlassButtonModifier(
-                                shape: .capsule,
-                                isDark: isDark,
-                                tint: viewModel.availableUpdate != nil ? palette.accent : nil
-                            )
-                        )
-                        .foregroundStyle(palette.textPrimary)
-                        .disabled(viewModel.isCheckingForUpdates)
                     }
                 }
             }
-            .padding(22)
-            .frame(width: 430)
-            .modifier(FloatingGlassModifier(shape: RoundedRectangle(cornerRadius: 22, style: .continuous), tint: nil, isDark: isDark))
-            .shadow(color: Color.black.opacity(0.22), radius: 24, y: 10)
+            .padding(20)
+            .frame(width: 444)
+            .modifier(FloatingGlassModifier(shape: RoundedRectangle(cornerRadius: 20, style: .continuous), tint: nil, isDark: isDark))
+            .shadow(color: Color.black.opacity(isDark ? 0.34 : 0.16), radius: 28, y: 12)
             .onAppear {
                 form.deviceName = viewModel.deviceName
             }
         }
+    }
+
+    private func dismissSettings() {
+        viewModel.updateDeviceName(form.deviceName)
+        onDismiss()
+    }
+
+    private var themeSegmentedControl: some View {
+        HStack(spacing: 2) {
+            themeSegmentButton(icon: "sun.max", title: "Светлая", active: !viewModel.isDarkTheme) {
+                if viewModel.isDarkTheme {
+                    viewModel.toggleTheme()
+                }
+            }
+            themeSegmentButton(icon: "moon", title: "Тёмная", active: viewModel.isDarkTheme) {
+                if !viewModel.isDarkTheme {
+                    viewModel.toggleTheme()
+                }
+            }
+        }
+        .padding(3)
+        .background(
+            Capsule(style: .continuous)
+                .fill(isDark ? Color.white.opacity(0.065) : Color.black.opacity(0.05))
+        )
+        .overlay(
+            Capsule(style: .continuous)
+                .stroke(groupStrokeColor, lineWidth: 0.75)
+        )
+        .background(
+            GeometryReader { geo in
+                Color.clear
+                    .onAppear {
+                        let frame = geo.frame(in: .global)
+                        viewModel.themeButtonCenter = CGPoint(x: frame.midX, y: frame.midY)
+                    }
+                    .onChange(of: geo.frame(in: .global)) { _, frame in
+                        viewModel.themeButtonCenter = CGPoint(x: frame.midX, y: frame.midY)
+                    }
+            }
+        )
+    }
+
+    private func themeSegmentButton(
+        icon: String,
+        title: String,
+        active: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: 5) {
+                Image(systemName: icon)
+                    .font(.system(size: 10.5, weight: .medium))
+                Text(title)
+                    .font(.system(size: 11.5, weight: active ? .semibold : .medium))
+            }
+            .foregroundStyle(active ? palette.textPrimary : palette.textSecondary)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4.5)
+            .background(
+                Capsule(style: .continuous)
+                    .fill(
+                        active
+                            ? (isDark ? Color.white.opacity(0.14) : Color.white)
+                            : Color.clear
+                    )
+                    .shadow(
+                        color: active && !isDark ? Color.black.opacity(0.08) : Color.clear,
+                        radius: 2,
+                        y: 1
+                    )
+            )
+        }
+        .buttonStyle(SettingsCompactButtonStyle())
+    }
+
+    private func settingsPillButton(
+        title: String,
+        highlighted: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(highlighted ? palette.onAccent : palette.textPrimary)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 5)
+                .background(
+                    Capsule(style: .continuous)
+                        .fill(
+                            highlighted
+                                ? palette.accent
+                                : (isDark ? Color.white.opacity(0.085) : Color.black.opacity(0.055))
+                        )
+                )
+        }
+        .buttonStyle(SettingsCompactButtonStyle())
+    }
+
+    private func settingsSection<Content: View>(
+        title: String,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(palette.textSecondary)
+                .padding(.leading, 4)
+
+            VStack(spacing: 0) {
+                content()
+            }
+            .background(
+                RoundedRectangle(cornerRadius: 13, style: .continuous)
+                    .fill(groupFillColor)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 13, style: .continuous)
+                    .stroke(groupStrokeColor, lineWidth: 0.75)
+            )
+        }
+    }
+
+    private var settingsDivider: some View {
+        Rectangle()
+            .fill(dividerColor)
+            .frame(height: 0.75)
+            .padding(.leading, 44)
     }
 
     private func settingsRow<Control: View>(
@@ -1697,14 +1802,10 @@ private struct MacSettingsModal: View {
         @ViewBuilder control: () -> Control
     ) -> some View {
         HStack(spacing: 10) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .fill(palette.accent.opacity(isDark ? 0.20 : 0.14))
-                    .frame(width: 30, height: 30)
-                Image(systemName: icon)
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(palette.accent)
-            }
+            Image(systemName: icon)
+                .font(.system(size: 13.5, weight: .medium))
+                .foregroundStyle(palette.textSecondary)
+                .frame(width: 20, height: 20)
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(title)
@@ -1718,17 +1819,21 @@ private struct MacSettingsModal: View {
                 }
             }
 
-            Spacer(minLength: 8)
+            Spacer(minLength: 10)
             control()
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 9)
-        .modifier(
-            FrostedGlassSurfaceModifier(
-                shape: RoundedRectangle(cornerRadius: 13, style: .continuous),
-                isDark: isDark
-            )
-        )
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+    }
+}
+
+private struct SettingsCompactButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.78 : 1.0)
+            .scaleEffect(configuration.isPressed ? 0.97 : 1.0)
+            .animation(.easeOut(duration: 0.14), value: configuration.isPressed)
     }
 }
 
