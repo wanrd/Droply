@@ -48,7 +48,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
             }
             window.titlebarAppearsTransparent = true
             window.titleVisibility = .hidden
+            window.titlebarSeparatorStyle = .none
             window.isMovableByWindowBackground = true
+            [.closeButton, .miniaturizeButton, .zoomButton].forEach {
+                window.standardWindowButton($0)?.isHidden = false
+            }
             window.backgroundColor = NSColor(
                 isDark
                     ? Color(red: 0.032, green: 0.032, blue: 0.036)
@@ -641,6 +645,6 @@ struct DroplyMacApp: App {
                     }
                 )
         }
-        .windowStyle(.hiddenTitleBar)
+        .windowStyle(.titleBar)
     }
 }
