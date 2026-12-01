@@ -142,18 +142,9 @@ section[id] {
   height: 56px;
   padding: 8px 10px;
   border-radius: 999px;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.11) 0%,
-    rgba(255, 255, 255, 0.04) 48%,
-    rgba(12, 13, 18, 0.28) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow:
-    0 14px 34px rgba(0, 0, 0, 0.42),
-    inset 0 1px 1px rgba(255, 255, 255, 0.55),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.14),
-    inset 0 0 18px rgba(255, 255, 255, 0.05);
+  background: rgba(16, 17, 22, 0.62);
+  border: none;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(4px) saturate(135%);
   -webkit-backdrop-filter: blur(4px) saturate(135%);
 }
@@ -709,61 +700,6 @@ section[id] {
 }
 
 /* =========================================================
-   KINETIC DUAL MARQUEE (PURE CSS GPU COMPOSITOR)
-   ========================================================= */
-.marquee-section {
-  padding: clamp(36px, 5vw, 64px) 0;
-  border-block: 1px solid var(--border-subtle);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  contain: layout style;
-}
-
-.marquee-track {
-  display: flex;
-  width: max-content;
-  white-space: nowrap;
-  font-family: var(--display);
-  font-size: clamp(1.15rem, 2.5vw, 2.2rem);
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  color: var(--text-muted);
-  animation: marquee-scroll-left 34s linear infinite;
-}
-
-.marquee-track span {
-  flex-shrink: 0;
-}
-
-.marquee-track--reverse {
-  color: var(--text);
-  opacity: 0.85;
-  animation-name: marquee-scroll-right;
-}
-
-.marquee-section.is-paused .marquee-track {
-  animation-play-state: paused;
-}
-
-@keyframes marquee-scroll-left {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-50%, 0, 0); }
-}
-
-@keyframes marquee-scroll-right {
-  from { transform: translate3d(-50%, 0, 0); }
-  to { transform: translate3d(0, 0, 0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .marquee-track {
-    animation: none;
-  }
-}
-
-/* =========================================================
    APP QUOTE & SPEC MATRIX
    ========================================================= */
 .specs-section {
@@ -936,21 +872,21 @@ section[id] {
 }
 
 /* =========================================================
-   SIMPLE FOOTER WITH FOUR GRIDS (ACETERNITY UI STYLE)
+   SIMPLE FOOTER WITH FOUR GRIDS + BY.WANRD WATERMARK
    ========================================================= */
 .site-footer {
   position: relative;
-  padding: clamp(52px, 7vw, 88px) 0 clamp(28px, 4vw, 44px);
+  padding: clamp(56px, 7vw, 96px) 0 0;
   border-top: 1px solid var(--border-subtle);
-  background: rgba(8, 8, 8, 0.86);
+  background: rgba(8, 8, 8, 0.88);
+  overflow: hidden;
 }
 
 .footer-grid-layout {
   display: grid;
   grid-template-columns: minmax(220px, 1.1fr) minmax(0, 2fr);
   gap: clamp(32px, 5vw, 72px);
-  padding-bottom: clamp(36px, 5vw, 56px);
-  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: clamp(44px, 6vw, 72px);
 }
 
 .footer-brand {
@@ -1019,19 +955,35 @@ section[id] {
   color: #ffffff;
 }
 
-.footer-bottom {
-  padding-top: 24px;
+.footer-watermark-wrap {
+  width: 100%;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  padding-inline: 2vw;
+  overflow: hidden;
+  user-select: none;
+  pointer-events: none;
 }
 
-.footer-signature {
+.footer-watermark {
   font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 0.82rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  color: rgba(255, 255, 255, 0.62);
+  font-weight: 700;
+  font-size: clamp(3.4rem, 17.5vw, 17.5rem);
+  line-height: 0.88;
+  letter-spacing: -0.04em;
+  text-align: center;
+  white-space: nowrap;
+  padding-bottom: 0.04em;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.15) 0%,
+    rgba(255, 255, 255, 0.07) 58%,
+    rgba(8, 8, 8, 0) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
 }
 
 /* Scroll Reveal baseline */

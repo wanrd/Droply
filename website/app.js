@@ -8,8 +8,7 @@
     topDock: document.getElementById('topDock'),
     smoothCursor: document.getElementById('smoothCursor'),
     edgeFadeTop: document.getElementById('edgeFadeTop'),
-    edgeFadeBottom: document.getElementById('edgeFadeBottom'),
-    marqueeSection: document.querySelector('.marquee-section')
+    edgeFadeBottom: document.getElementById('edgeFadeBottom')
   };
 
   const revealObserver = new IntersectionObserver(
@@ -243,21 +242,6 @@
       cursorEl.classList.remove('is-visible');
     });
   })();
-
-  // =========================================================
-  // MARQUEE VISIBILITY PAUSE (0% OFF-SCREEN GPU WORK)
-  // =========================================================
-  if (elements.marqueeSection) {
-    const marqueeObserver = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          elements.marqueeSection.classList.toggle('is-paused', !entry.isIntersecting);
-        }
-      },
-      { rootMargin: '120px' }
-    );
-    marqueeObserver.observe(elements.marqueeSection);
-  }
 
   // =========================================================
   // LIGHTWEIGHT EDGE SCRIM VISIBILITY ON SCROLL
