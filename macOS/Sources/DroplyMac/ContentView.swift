@@ -262,6 +262,7 @@ struct ContentView: View {
                 HStack(spacing: 6) {
                     Image(systemName: "gearshape.fill")
                         .font(.system(size: 11.5, weight: .medium))
+                        .foregroundStyle(viewModel.isDarkTheme ? Color.white : Color.black)
                         .frame(width: 14, height: 14)
                     Text("Настройки")
                         .font(.system(size: 12, weight: .medium))
@@ -1539,7 +1540,7 @@ private struct MacSettingsModal: View {
                     } label: {
                         Image(systemName: "xmark")
                             .font(.system(size: 10.5, weight: .semibold))
-                            .foregroundStyle(palette.textSecondary)
+                            .foregroundStyle(isDark ? Color.white : Color.black)
                             .frame(width: 24, height: 24)
                             .background(
                                 Circle()
@@ -1804,7 +1805,7 @@ private struct MacSettingsModal: View {
         HStack(spacing: 10) {
             Image(systemName: icon)
                 .font(.system(size: 13.5, weight: .medium))
-                .foregroundStyle(palette.textSecondary)
+                .foregroundStyle(isDark ? Color.white : Color.black)
                 .frame(width: 20, height: 20)
 
             VStack(alignment: .leading, spacing: 1) {
