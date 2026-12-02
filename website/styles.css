@@ -649,25 +649,28 @@ section[id] {
   color: #f3f4f6;
 }
 
-.code-side-badge {
+.code-side-icon {
   margin-left: auto;
-  padding: 2px 9px;
-  border-radius: 999px;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
 }
 
-.code-side-badge--android {
-  color: #4ade80;
-  background: rgba(34, 197, 94, 0.12);
-  border: 1px solid rgba(74, 222, 128, 0.28);
+.code-side-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
-.code-side-badge--mac {
-  color: #93c5fd;
-  background: rgba(59, 130, 246, 0.14);
-  border: 1px solid rgba(96, 165, 250, 0.3);
+.code-side-icon--android {
+  color: #3ddc84;
+}
+
+.code-side-icon--mac {
+  color: #ffffff;
 }
 
 .code-pre-wrap {
