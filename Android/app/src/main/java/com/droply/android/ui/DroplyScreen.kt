@@ -531,7 +531,7 @@ fun DroplyScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .blur(16.dp)
+                        .blur(6.5.dp)
                         .drawWithContent {
                             drawLayer(backdropLayer)
                         }
@@ -539,7 +539,7 @@ fun DroplyScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color.Black.copy(alpha = if (isDarkTheme) 0.34f else 0.14f))
+                        .background(Color.Black.copy(alpha = if (isDarkTheme) 0.22f else 0.08f))
                 )
             }
         }

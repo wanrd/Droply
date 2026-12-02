@@ -17,37 +17,7 @@ struct ContentView: View {
 
     var body: some View {
         ZStack {
-            ambientSurface
-                .ignoresSafeArea()
-
-            VStack(spacing: 0) {
-                topBar
-                    .padding(.horizontal, 24)
-                    .padding(.top, max(viewModel.titlebarHeight + 4, 34))
-                    .padding(.bottom, 14)
-
-                HStack(spacing: 18) {
-                    pairingCard
-                        .frame(width: 318)
-
-                    historyCard
-                        .frame(maxWidth: .infinity)
-                }
-                .padding(.horizontal, 24)
-                .padding(.top, 2)
-                .padding(.bottom, viewModel.isTransferring ? 12 : 24)
-                .frame(maxHeight: .infinity)
-
-                if viewModel.isTransferring, let progress = viewModel.activeProgress {
-                    bottomProgressBar(progress: progress)
-                        .padding(.horizontal, 24)
-                        .padding(.bottom, 20)
-                        .transition(.asymmetric(
-                            insertion: .move(edge: .bottom).combined(with: .opacity).combined(with: .scale(scale: 0.98)),
-                            removal: .move(edge: .bottom).combined(with: .opacity)
-                        ))
-                }
-            }
+            mainStageContent
 
             if dropState.value && canAcceptDrop {
                 dropTargetOverlay
@@ -76,11 +46,15 @@ struct ContentView: View {
             }
 
             if viewModel.showSettings {
-                SettingsEdgeBlurBackdrop(isDark: viewModel.isDarkTheme) {
-                    withAnimation(.timingCurve(0.4, 0.0, 0.2, 1.0, duration: 0.40)) {
-                        viewModel.showSettings = false
+                SettingsEdgeBlurBackdrop(
+                    isDark: viewModel.isDarkTheme,
+                    backdropContent: { mainStageContent },
+                    onTap: {
+                        withAnimation(.timingCurve(0.4, 0.0, 0.2, 1.0, duration: 0.40)) {
+                            viewModel.showSettings = false
+                        }
                     }
-                }
+                )
                 .transition(.edgeInwardBlur)
                 .zIndex(44)
 
@@ -137,6 +111,42 @@ struct ContentView: View {
         }
         .ignoresSafeArea(.container, edges: .top)
         .preferredColorScheme(viewModel.isDarkTheme ? .dark : .light)
+    }
+
+    private var mainStageContent: some View {
+        ZStack {
+            ambientSurface
+                .ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                topBar
+                    .padding(.horizontal, 24)
+                    .padding(.top, max(viewModel.titlebarHeight + 4, 34))
+                    .padding(.bottom, 14)
+
+                HStack(spacing: 18) {
+                    pairingCard
+                        .frame(width: 318)
+
+                    historyCard
+                        .frame(maxWidth: .infinity)
+                }
+                .padding(.horizontal, 24)
+                .padding(.top, 2)
+                .padding(.bottom, viewModel.isTransferring ? 12 : 24)
+                .frame(maxHeight: .infinity)
+
+                if viewModel.isTransferring, let progress = viewModel.activeProgress {
+                    bottomProgressBar(progress: progress)
+                        .padding(.horizontal, 24)
+                        .padding(.bottom, 20)
+                        .transition(.asymmetric(
+                            insertion: .move(edge: .bottom).combined(with: .opacity).combined(with: .scale(scale: 0.98)),
+                            removal: .move(edge: .bottom).combined(with: .opacity)
+                        ))
+                }
+            }
+        }
     }
 
     private func handleFileDrop(providers: [NSItemProvider]) {
@@ -1810,17 +1820,23 @@ private struct SettingsCompactButtonStyle: ButtonStyle {
     }
 }
 
-private struct SettingsEdgeBlurBackdrop: View {
+private struct SettingsEdgeBlurBackdrop<BackdropContent: View>: View {
     let isDark: Bool
+    let backdropContent: () -> BackdropContent
     let onTap: () -> Void
 
     var body: some View {
-        Rectangle()
-            .fill(.thickMaterial)
-            .overlay(Color.black.opacity(isDark ? 0.30 : 0.12))
-            .ignoresSafeArea()
-            .contentShape(Rectangle())
-            .onTapGesture(perform: onTap)
+        ZStack {
+            backdropContent()
+                .blur(radius: 7.5)
+                .overlay(Color.black.opacity(isDark ? 0.24 : 0.10))
+                .allowsHitTesting(false)
+
+            Color.clear
+                .contentShape(Rectangle())
+                .onTapGesture(perform: onTap)
+        }
+        .ignoresSafeArea()
     }
 }
 
