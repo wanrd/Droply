@@ -8,6 +8,18 @@
     text3dFlip: document.getElementById('text3dFlip')
   };
 
+  function syncDetectedDeviceClass() {
+    const ua = navigator.userAgent || '';
+    const isMobileUA = /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+    const isCoarseSmall = window.matchMedia && window.matchMedia('(pointer: coarse) and (max-width: 900px)').matches;
+    const isMobile = isMobileUA || isCoarseSmall || window.innerWidth <= 560;
+    document.documentElement.classList.toggle('device-mobile', isMobile);
+    document.documentElement.classList.toggle('device-desktop', !isMobile);
+  }
+
+  syncDetectedDeviceClass();
+  window.addEventListener('resize', syncDetectedDeviceClass, { passive: true });
+
   const revealObserver = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {

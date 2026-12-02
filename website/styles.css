@@ -178,26 +178,97 @@ section[id] {
   transform: translateX(-50%) translateY(0);
 }
 
+.only-mobile {
+  display: none;
+}
+
+html.device-desktop .dock-item--android,
+html.device-desktop #downloadAndroid,
+html.device-desktop .footer-app-android {
+  display: none;
+}
+
+html.device-desktop .download-grid {
+  grid-template-columns: minmax(0, 580px);
+  justify-content: center;
+}
+
+html.device-desktop .download-header {
+  text-align: center;
+  margin-inline: auto;
+}
+
+html.device-mobile .only-desktop {
+  display: none;
+}
+
+html.device-mobile .only-mobile {
+  display: inline;
+}
+
+html.device-mobile .dock-item--specs,
+html.device-mobile .dock-item--download,
+html.device-mobile .dock-item--mac,
+html.device-mobile #downloadMac,
+html.device-mobile .footer-app-mac {
+  display: none;
+}
+
+html.device-mobile .download-grid {
+  grid-template-columns: 1fr;
+}
+
+html.device-mobile .top-dock-wrap {
+  top: auto;
+  bottom: max(14px, env(safe-area-inset-bottom));
+}
+
+html.device-mobile .top-dock {
+  height: 44px;
+  padding: 5px 10px;
+  gap: 4px;
+  border-radius: 999px;
+}
+
+html.device-mobile .dock-item {
+  width: 32px;
+  height: 32px;
+}
+
+html.device-mobile .dock-item svg {
+  width: 15px;
+  height: 15px;
+}
+
+html.device-mobile .dock-separator {
+  height: 16px;
+  margin-inline: 3px;
+}
+
+html.device-mobile .dock-tooltip {
+  display: none;
+}
+
 @media (max-width: 768px) {
   .top-dock-wrap {
     top: auto;
     bottom: max(14px, env(safe-area-inset-bottom));
   }
   .top-dock {
-    height: 42px;
-    padding: 5px 8px;
-    gap: 2px;
+    height: 44px;
+    padding: 5px 10px;
+    gap: 4px;
     border-radius: 999px;
   }
   .dock-item {
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
   }
   .dock-item svg {
-    width: 14px;
-    height: 14px;
+    width: 15px;
+    height: 15px;
   }
-  .dock-divider {
+  .dock-separator {
     height: 16px;
     margin-inline: 3px;
   }
