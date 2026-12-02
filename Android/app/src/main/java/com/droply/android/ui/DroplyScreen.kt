@@ -1121,88 +1121,6 @@ private fun SettingsGroupRow(
 }
 
 @Composable
-private fun SettingsThemeSlidingBar(
-    isDarkTheme: Boolean,
-    trackBg: Color,
-    strokeColor: Color,
-    onSelectDark: (Boolean) -> Unit
-) {
-    val thumbFill = if (isDarkTheme) Color.White.copy(alpha = 0.14f) else Color.White
-    val thumbStroke = if (isDarkTheme) Color.White.copy(alpha = 0.14f) else Color.Black.copy(alpha = 0.08f)
-
-    BoxWithConstraints(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(40.dp)
-            .clip(RoundedCornerShape(11.dp))
-            .background(trackBg)
-            .border(0.75.dp, strokeColor, RoundedCornerShape(11.dp))
-            .padding(3.dp)
-    ) {
-        val segmentWidth = maxWidth / 2
-        val thumbOffset by animateDpAsState(
-            targetValue = if (isDarkTheme) segmentWidth else 0.dp,
-            animationSpec = spring(dampingRatio = 0.86f, stiffness = Spring.StiffnessMedium),
-            label = "themeThumbOffset"
-        )
-
-        Box(
-            modifier = Modifier
-                .offset(x = thumbOffset)
-                .width(segmentWidth)
-                .fillMaxHeight()
-                .clip(RoundedCornerShape(8.5.dp))
-                .background(thumbFill)
-                .border(0.75.dp, thumbStroke, RoundedCornerShape(8.5.dp))
-        )
-
-        Row(modifier = Modifier.fillMaxSize()) {
-            listOf(
-                Triple(false, MacIcons.SunMaxFill, "Светлая"),
-                Triple(true, MacIcons.MoonFill, "Тёмная")
-            ).forEach { (optionDark, icon, label) ->
-                val active = isDarkTheme == optionDark
-                val tint = if (active) {
-                    if (isDarkTheme) Color.White else Color.Black
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                }
-                val itemSource = remember { MutableInteractionSource() }
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .clip(RoundedCornerShape(8.5.dp))
-                        .clickable(
-                            interactionSource = itemSource,
-                            indication = null
-                        ) {
-                            onSelectDark(optionDark)
-                        },
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = tint,
-                        modifier = Modifier.size(13.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
-                        color = tint,
-                        maxLines = 1
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
 private fun SettingsSheetOverlay(
     visible: Boolean,
     isDarkTheme: Boolean,
@@ -1358,55 +1276,28 @@ private fun SettingsSheetOverlay(
                         title = "Устройство и вид",
                         isDarkTheme = isDarkTheme
                     ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 12.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        SettingsGroupRow(
+                            icon = if (isDarkTheme) MacIcons.MoonFill else MacIcons.SunMaxFill,
+                            isDarkTheme = isDarkTheme,
+                            title = "Тёмная тема",
+                            subtitle = if (isDarkTheme) "Включена" else "Выключена"
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                Box(
-                                    modifier = Modifier.size(20.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = if (isDarkTheme) MacIcons.MoonFill else MacIcons.SunMaxFill,
-                                        contentDescription = null,
-                                        tint = iconInk,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                }
-                                Text(
-                                    text = "Тема оформления",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.Medium,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-
-                            Box(
+                            Switch(
+                                checked = isDarkTheme,
+                                onCheckedChange = { checked ->
+                                    if (checked != isDarkTheme) {
+                                        onToggleTheme()
+                                    }
+                                },
                                 modifier = Modifier
-                                    .fillMaxWidth()
                                     .onGloballyPositioned { coords ->
                                         onThemeButtonPositioned(coords.boundsInRoot().center)
                                     }
-                            ) {
-                                SettingsThemeSlidingBar(
-                                    isDarkTheme = isDarkTheme,
-                                    trackBg = controlTrackBg,
-                                    strokeColor = controlStroke,
-                                    onSelectDark = { targetDark ->
-                                        if (targetDark != isDarkTheme) {
-                                            onToggleTheme()
-                                        }
+                                    .graphicsLayer {
+                                        scaleX = 0.88f
+                                        scaleY = 0.88f
                                     }
-                                )
-                            }
+                            )
                         }
 
                         SettingsGroupDivider(isDarkTheme = isDarkTheme)

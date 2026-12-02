@@ -94,6 +94,7 @@ class MainActivity : ComponentActivity() {
             var themeButtonOrigin by remember { mutableStateOf<Offset?>(null) }
             var revealSnapshot by remember { mutableStateOf<ImageBitmap?>(null) }
             var themeRevealOrigin by remember { mutableStateOf(Offset.Zero) }
+            var themeRevealReverse by remember { mutableStateOf(false) }
             var themeRevealJob by remember { mutableStateOf<Job?>(null) }
             val themeRevealProgress = remember { Animatable(0f) }
 
@@ -269,6 +270,7 @@ class MainActivity : ComponentActivity() {
                     val nextDark = !isDarkTheme
                     val fallbackOrigin = Offset(rootWidthPx - 96f, rootHeightPx * 0.55f)
                     themeRevealOrigin = themeButtonOrigin ?: fallbackOrigin
+                    themeRevealReverse = nextDark
                     client.setPersistedDarkTheme(appCtx, nextDark)
 
                     themeRevealJob?.cancel()
@@ -287,7 +289,11 @@ class MainActivity : ComponentActivity() {
                                 targetValue = 1f,
                                 animationSpec = tween(
                                     durationMillis = 340,
-                                    easing = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)
+                                    easing = if (nextDark) {
+                                        CubicBezierEasing(0.4f, 0f, 0.2f, 1f)
+                                    } else {
+                                        CubicBezierEasing(0.16f, 1f, 0.3f, 1f)
+                                    }
                                 )
                             )
                         } finally {
@@ -450,7 +456,11 @@ class MainActivity : ComponentActivity() {
                     }
                     val layerPaint = remember { Paint() }
                     Canvas(modifier = Modifier.fillMaxSize()) {
-                        val radius = (themeRevealProgress.value * maxRadius).coerceAtLeast(16f)
+                        val radius = if (themeRevealReverse) {
+                            ((1f - themeRevealProgress.value) * maxRadius).coerceAtLeast(0f)
+                        } else {
+                            (themeRevealProgress.value * maxRadius).coerceAtLeast(16f)
+                        }
                         drawIntoCanvas { canvas ->
                             canvas.saveLayer(Rect(0f, 0f, size.width, size.height), layerPaint)
                             drawImage(frozenSnapshot)
@@ -458,7 +468,7 @@ class MainActivity : ComponentActivity() {
                                 color = Color.Black,
                                 radius = radius,
                                 center = themeRevealOrigin,
-                                blendMode = BlendMode.DstOut
+                                blendMode = if (themeRevealReverse) BlendMode.DstIn else BlendMode.DstOut
                             )
                             canvas.restore()
                         }
