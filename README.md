@@ -1,5 +1,8 @@
 # Droply — Прямая передача файлов между Android и MacBook по Wi-Fi
 
+<img width="1311" height="865" alt="Frame 1" src="https://github.com/user-attachments/assets/43bdc3e6-0672-41a6-b5b9-2701a5eeed83" />
+
+
 Полностью локальное приложение для быстрой двусторонней передачи файлов, текстовых заметок и целых папок любого размера между смартфоном Android и MacBook напрямую по Wi-Fi (без облачных и промежуточных серверов).
 
 ## https://wanrd.github.io/Droply/
