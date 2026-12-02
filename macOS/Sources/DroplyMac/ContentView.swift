@@ -76,17 +76,25 @@ struct ContentView: View {
             }
 
             if viewModel.showSettings {
+                SettingsEdgeBlurBackdrop(isDark: viewModel.isDarkTheme) {
+                    withAnimation(.timingCurve(0.4, 0.0, 0.2, 1.0, duration: 0.40)) {
+                        viewModel.showSettings = false
+                    }
+                }
+                .transition(.edgeInwardBlur)
+                .zIndex(44)
+
                 MacSettingsModal(
                     viewModel: viewModel,
                     palette: palette,
                     isDark: viewModel.isDarkTheme,
                     onDismiss: {
-                        withAnimation(.spring(response: 0.30, dampingFraction: 0.86)) {
+                        withAnimation(.timingCurve(0.4, 0.0, 0.2, 1.0, duration: 0.40)) {
                             viewModel.showSettings = false
                         }
                     }
                 )
-                .transition(.opacity.combined(with: .scale(scale: 0.96)))
+                .transition(.opacity.combined(with: .scale(scale: 0.95)))
                 .zIndex(45)
             }
 
@@ -228,7 +236,7 @@ struct ContentView: View {
             }
 
             Button {
-                withAnimation(.spring(response: 0.34, dampingFraction: 0.86)) {
+                withAnimation(.timingCurve(0.22, 1.0, 0.36, 1.0, duration: 0.48)) {
                     viewModel.showSettings = true
                 }
             } label: {
@@ -1492,16 +1500,8 @@ private struct MacSettingsModal: View {
     }
 
     var body: some View {
-        ZStack {
-            Color.black.opacity(isDark ? 0.38 : 0.20)
-                .ignoresSafeArea()
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    dismissSettings()
-                }
-
-            VStack(alignment: .leading, spacing: 16) {
-                HStack(alignment: .center) {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .center) {
                     Text("Настройки")
                         .font(.system(size: 15.5, weight: .semibold))
                         .foregroundStyle(palette.textPrimary)
@@ -1638,7 +1638,6 @@ private struct MacSettingsModal: View {
             .onAppear {
                 form.deviceName = viewModel.deviceName
             }
-        }
     }
 
     private func dismissSettings() {
@@ -1808,6 +1807,66 @@ private struct SettingsCompactButtonStyle: ButtonStyle {
             .opacity(configuration.isPressed ? 0.78 : 1.0)
             .scaleEffect(configuration.isPressed ? 0.97 : 1.0)
             .animation(.easeOut(duration: 0.14), value: configuration.isPressed)
+    }
+}
+
+private struct SettingsEdgeBlurBackdrop: View {
+    let isDark: Bool
+    let onTap: () -> Void
+
+    var body: some View {
+        Rectangle()
+            .fill(.thickMaterial)
+            .overlay(Color.black.opacity(isDark ? 0.30 : 0.12))
+            .ignoresSafeArea()
+            .contentShape(Rectangle())
+            .onTapGesture(perform: onTap)
+    }
+}
+
+private struct EdgeInwardBlurModifier: ViewModifier, Animatable {
+    var progress: CGFloat
+
+    nonisolated var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        GeometryReader { proxy in
+            let maxRadius = hypot(proxy.size.width, proxy.size.height) * 0.55
+            let feather = max(maxRadius * 0.34, 150)
+            let clamped = min(max(progress, 0), 1)
+            let innerRadius = max((1 - clamped) * (maxRadius + feather) - feather, 0)
+            let outerRadius = max(innerRadius + feather, 0.001)
+            let centerFill = clamped > 0.85 ? Double((clamped - 0.85) / 0.15) : 0.0
+
+            content
+                .frame(width: proxy.size.width, height: proxy.size.height)
+                .opacity(Double(min(max(clamped * 2.4, 0), 1)))
+                .mask(
+                    RadialGradient(
+                        gradient: Gradient(stops: [
+                            .init(color: Color.black.opacity(centerFill), location: 0.0),
+                            .init(color: .black, location: 1.0)
+                        ]),
+                        center: .center,
+                        startRadius: innerRadius,
+                        endRadius: outerRadius
+                    )
+                    .ignoresSafeArea()
+                )
+        }
+        .ignoresSafeArea()
+    }
+}
+
+private extension AnyTransition {
+    static var edgeInwardBlur: AnyTransition {
+        .modifier(
+            active: EdgeInwardBlurModifier(progress: 0),
+            identity: EdgeInwardBlurModifier(progress: 1)
+        )
     }
 }
 

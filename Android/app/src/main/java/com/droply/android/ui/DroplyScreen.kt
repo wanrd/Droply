@@ -5,6 +5,7 @@ import android.provider.Settings
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -89,10 +90,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInRoot
@@ -252,18 +259,34 @@ fun DroplyScreen(
         (showUpdatePrompt && availableUpdate != null) ||
         incomingRequest != null ||
         pendingConfirmation != null
-    val backgroundBlur by animateDpAsState(
-        targetValue = if (isOverlayOpen) 10.dp else 0.dp,
-        animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
-        label = "overlayBlur"
+    val overlayBlurProgress by animateFloatAsState(
+        targetValue = if (isOverlayOpen) 1f else 0f,
+        animationSpec = tween(
+            durationMillis = if (isOverlayOpen) 480 else 400,
+            easing = if (isOverlayOpen) {
+                CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+            } else {
+                CubicBezierEasing(0.4f, 0f, 0.2f, 1f)
+            }
+        ),
+        label = "overlayBlurProgress"
     )
+    val backdropLayer = rememberGraphicsLayer()
 
     Box(modifier = Modifier.fillMaxSize()) {
-        Scaffold(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .then(if (backgroundBlur > 0.5.dp) Modifier.blur(backgroundBlur) else Modifier),
-            containerColor = MaterialTheme.colorScheme.background,
+                .drawWithContent {
+                    backdropLayer.record {
+                        this@drawWithContent.drawContent()
+                    }
+                    drawLayer(backdropLayer)
+                }
+        ) {
+            Scaffold(
+                modifier = Modifier.fillMaxSize(),
+                containerColor = MaterialTheme.colorScheme.background,
             topBar = {
                 TopHeaderBar(
                     isDarkTheme = isDarkTheme,
@@ -466,6 +489,59 @@ fun DroplyScreen(
                 }
             }
         }
+        }
+        }
+
+        if (overlayBlurProgress > 0.005f) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        compositingStrategy = CompositingStrategy.Offscreen
+                        alpha = (overlayBlurProgress * 2.2f).coerceIn(0f, 1f)
+                    }
+                    .drawWithContent {
+                        drawContent()
+                        if (overlayBlurProgress < 0.995f) {
+                            val center = Offset(size.width * 0.5f, size.height * 0.5f)
+                            val maxRadius = kotlin.math.hypot(center.x, center.y) * 1.12f
+                            val feather = (maxRadius * 0.34f).coerceAtLeast(180f)
+                            val innerRadius = ((1f - overlayBlurProgress) * (maxRadius + feather) - feather).coerceAtLeast(0f)
+                            val outerRadius = (innerRadius + feather).coerceAtLeast(1f)
+                            val centerClearAlpha = if (overlayBlurProgress > 0.85f) {
+                                1f - ((overlayBlurProgress - 0.85f) / 0.15f)
+                            } else {
+                                1f
+                            }
+                            drawRect(
+                                brush = Brush.radialGradient(
+                                    colorStops = arrayOf(
+                                        0f to Color.Black.copy(alpha = centerClearAlpha),
+                                        (innerRadius / outerRadius).coerceIn(0f, 0.99f) to Color.Black.copy(alpha = centerClearAlpha),
+                                        1f to Color.Transparent
+                                    ),
+                                    center = center,
+                                    radius = outerRadius
+                                ),
+                                blendMode = BlendMode.DstOut
+                            )
+                        }
+                    }
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .blur(16.dp)
+                        .drawWithContent {
+                            drawLayer(backdropLayer)
+                        }
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = if (isDarkTheme) 0.34f else 0.14f))
+                )
+            }
         }
 
         // Smooth in-window Settings overlay (open & close animated uniformly with background blur)
@@ -1111,14 +1187,13 @@ private fun SettingsSheetOverlay(
 
     AnimatedVisibility(
         visible = visible,
-        enter = fadeIn(tween(durationMillis = 280, easing = FastOutSlowInEasing)),
-        exit = fadeOut(tween(durationMillis = 240, easing = FastOutSlowInEasing))
+        enter = fadeIn(tween(durationMillis = 360, easing = FastOutSlowInEasing)),
+        exit = fadeOut(tween(durationMillis = 320, easing = FastOutSlowInEasing))
     ) {
         val backdropSource = remember { MutableInteractionSource() }
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = if (isDarkTheme) 0.48f else 0.24f))
                 .clickable(
                     interactionSource = backdropSource,
                     indication = null
