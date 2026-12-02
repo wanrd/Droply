@@ -35,14 +35,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
@@ -145,18 +149,6 @@ class MainActivity : ComponentActivity() {
             }
 
             LaunchedEffect(isDarkTheme) {
-                enableEdgeToEdge(
-                    statusBarStyle = if (isDarkTheme) {
-                        SystemBarStyle.dark(AndroidColor.TRANSPARENT)
-                    } else {
-                        SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
-                    },
-                    navigationBarStyle = if (isDarkTheme) {
-                        SystemBarStyle.dark(AndroidColor.TRANSPARENT)
-                    } else {
-                        SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
-                    }
-                )
                 WindowCompat.getInsetsController(window, view).apply {
                     isAppearanceLightStatusBars = !isDarkTheme
                     isAppearanceLightNavigationBars = !isDarkTheme
@@ -284,13 +276,14 @@ class MainActivity : ComponentActivity() {
                         revealSnapshot = captured
                         themeRevealProgress.snapTo(0f)
                         isDarkTheme = nextDark
+                        withFrameNanos { }
                         try {
                             themeRevealProgress.animateTo(
                                 targetValue = 1f,
                                 animationSpec = tween(
-                                    durationMillis = 340,
+                                    durationMillis = 320,
                                     easing = if (nextDark) {
-                                        CubicBezierEasing(0.4f, 0f, 0.2f, 1f)
+                                        CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
                                     } else {
                                         CubicBezierEasing(0.16f, 1f, 0.3f, 1f)
                                     }
@@ -444,7 +437,7 @@ class MainActivity : ComponentActivity() {
 
                 val frozenSnapshot = revealSnapshot
                 if (frozenSnapshot != null) {
-                    val maxRadius = remember(themeRevealOrigin, rootWidthPx, rootHeightPx) {
+                    val maxCornerRadius = remember(themeRevealOrigin, rootWidthPx, rootHeightPx) {
                         val ox = themeRevealOrigin.x
                         val oy = themeRevealOrigin.y
                         maxOf(
@@ -452,25 +445,41 @@ class MainActivity : ComponentActivity() {
                             hypot(rootWidthPx - ox, oy),
                             hypot(ox, rootHeightPx - oy),
                             hypot(rootWidthPx - ox, rootHeightPx - oy)
-                        ) + 24f
+                        )
                     }
                     val layerPaint = remember { Paint() }
+                    val revealClipPath = remember { Path() }
                     Canvas(modifier = Modifier.fillMaxSize()) {
-                        val radius = if (themeRevealReverse) {
-                            ((1f - themeRevealProgress.value) * maxRadius).coerceAtLeast(0f)
+                        if (themeRevealReverse) {
+                            val radius = ((1f - themeRevealProgress.value) * maxCornerRadius).coerceAtLeast(0f)
+                            if (radius > 0.5f) {
+                                revealClipPath.rewind()
+                                revealClipPath.addOval(
+                                    Rect(
+                                        left = themeRevealOrigin.x - radius,
+                                        top = themeRevealOrigin.y - radius,
+                                        right = themeRevealOrigin.x + radius,
+                                        bottom = themeRevealOrigin.y + radius
+                                    )
+                                )
+                                clipPath(revealClipPath, clipOp = ClipOp.Intersect) {
+                                    drawImage(frozenSnapshot)
+                                }
+                            }
                         } else {
-                            (themeRevealProgress.value * maxRadius).coerceAtLeast(16f)
-                        }
-                        drawIntoCanvas { canvas ->
-                            canvas.saveLayer(Rect(0f, 0f, size.width, size.height), layerPaint)
-                            drawImage(frozenSnapshot)
-                            drawCircle(
-                                color = Color.Black,
-                                radius = radius,
-                                center = themeRevealOrigin,
-                                blendMode = if (themeRevealReverse) BlendMode.DstIn else BlendMode.DstOut
-                            )
-                            canvas.restore()
+                            val maxRadius = maxCornerRadius + 24f
+                            val radius = (themeRevealProgress.value * maxRadius).coerceAtLeast(16f)
+                            drawIntoCanvas { canvas ->
+                                canvas.saveLayer(Rect(0f, 0f, size.width, size.height), layerPaint)
+                                drawImage(frozenSnapshot)
+                                drawCircle(
+                                    color = Color.Black,
+                                    radius = radius,
+                                    center = themeRevealOrigin,
+                                    blendMode = BlendMode.DstOut
+                                )
+                                canvas.restore()
+                            }
                         }
                     }
                 }
