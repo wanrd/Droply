@@ -623,6 +623,18 @@ object MacIcons {
         }
     }
 
+    // SF "laptopcomputer" (Monochrome MacBook icon for pairing card)
+    val Laptop: ImageVector by lazy {
+        icon("MacLaptop") {
+            strokePath(lineWidth = 1.85f) {
+                roundedRect(4.3f, 5.3f, 19.7f, 15.6f, 1.5f)
+            }
+            fillPath {
+                roundedRect(1.6f, 17.1f, 22.4f, 18.8f, 0.85f)
+            }
+        }
+    }
+
     // SF "folder" (Open received file in file manager)
     val FolderOpen: ImageVector by lazy {
         icon("MacFolderOpen") {

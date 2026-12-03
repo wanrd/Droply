@@ -333,6 +333,7 @@ fun DroplyScreen(
             item(key = "connection_card", contentType = "connection") {
                 ConnectionCard(
                     connectionState = connectionState,
+                    isDarkTheme = isDarkTheme,
                     onScanQR = onOpenScanner
                 )
             }
@@ -420,6 +421,7 @@ fun DroplyScreen(
 
                     HistoryFilterBar(
                         selected = historyFilter,
+                        isDarkTheme = isDarkTheme,
                         onSelect = { historyFilter = it }
                     )
                 }
@@ -721,6 +723,7 @@ private fun TransferActionsHost(
 @Composable
 private fun HistoryFilterBar(
     selected: HistoryFilter,
+    isDarkTheme: Boolean,
     onSelect: (HistoryFilter) -> Unit
 ) {
     val entries = HistoryFilter.entries
@@ -731,14 +734,20 @@ private fun HistoryFilterBar(
         label = "historyTabSlide"
     )
     val density = LocalDensity.current
+    val thumbShadowPx = with(density) { (if (isDarkTheme) 10.dp else 8.dp).toPx() }
+    val thumbShadowColor = Color.Black.copy(alpha = if (isDarkTheme) 0.62f else 0.24f)
+    val thumbBorderColor = if (isDarkTheme) {
+        Color.White.copy(alpha = 0.14f)
+    } else {
+        MaterialTheme.colorScheme.outline
+    }
 
-    Surface(
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outline),
+    Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(42.dp)
+            .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
+            .border(0.8.dp, MaterialTheme.colorScheme.outline, CircleShape)
     ) {
         BoxWithConstraints(
             modifier = Modifier
@@ -748,17 +757,21 @@ private fun HistoryFilterBar(
             val tabWidth = maxWidth / entries.size
             val tabWidthPx = with(density) { tabWidth.toPx() }
 
-            Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outline),
+            Box(
                 modifier = Modifier
                     .width(tabWidth)
                     .fillMaxHeight()
                     .graphicsLayer {
                         translationX = animatedIndex * tabWidthPx
+                        shape = CircleShape
+                        shadowElevation = thumbShadowPx
+                        ambientShadowColor = thumbShadowColor
+                        spotShadowColor = thumbShadowColor
+                        clip = false
                     }
-            ) {}
+                    .background(MaterialTheme.colorScheme.surface, CircleShape)
+                    .border(0.8.dp, thumbBorderColor, CircleShape)
+            )
 
             Row(modifier = Modifier.fillMaxSize()) {
                 entries.forEach { filter ->
@@ -827,30 +840,12 @@ private fun TopHeaderBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(RoundedCornerShape(11.dp))
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.13f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = MacIcons.Wifi,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(19.dp)
-                    )
-                }
-                Text(
-                    text = "Droply",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-            }
+            Text(
+                text = "Droply",
+                style = MaterialTheme.typography.titleMedium,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold
+            )
 
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1569,6 +1564,7 @@ private fun UpdateAvailableDialog(
 @Composable
 private fun ConnectionCard(
     connectionState: ConnectionState,
+    isDarkTheme: Boolean,
     onScanQR: () -> Unit
 ) {
     Surface(
@@ -1674,6 +1670,7 @@ private fun ConnectionCard(
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         QrPortalEmblem(
+                            isDarkTheme = isDarkTheme,
                             isConnecting = isConnecting,
                             onClick = onScanQR
                         )
@@ -1747,12 +1744,13 @@ private fun ConnectionCard(
 
 @Composable
 private fun QrPortalEmblem(
+    isDarkTheme: Boolean,
     isConnecting: Boolean,
     onClick: () -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val pressScale = rememberPressScale(interactionSource, 0.93f)
-    val accent = MaterialTheme.colorScheme.primary
+    val monoInk = if (isDarkTheme) Color.White else Color.Black
 
     Box(
         modifier = Modifier
@@ -1803,7 +1801,7 @@ private fun QrPortalEmblem(
             }
             drawPath(
                 path = cornerPath,
-                color = accent.copy(alpha = 0.72f),
+                color = monoInk.copy(alpha = if (isDarkTheme) 0.28f else 0.24f),
                 style = Stroke(
                     width = 2.dp.toPx(),
                     cap = StrokeCap.Round,
@@ -1813,10 +1811,10 @@ private fun QrPortalEmblem(
         }
 
         Icon(
-            imageVector = MacIcons.QrCode,
+            imageVector = MacIcons.Laptop,
             contentDescription = "Сканировать QR-код",
-            tint = accent,
-            modifier = Modifier.size(30.dp)
+            tint = monoInk,
+            modifier = Modifier.size(34.dp)
         )
     }
 }
