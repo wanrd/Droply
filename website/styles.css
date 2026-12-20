@@ -917,7 +917,7 @@ html.device-mobile .dock-tooltip {
   transition: border-color 0.25s ease;
 }
 
-.download-card:hover {
+#downloadAndroid:hover {
   border-color: rgba(255, 255, 255, 0.24);
 }
 
