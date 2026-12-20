@@ -897,8 +897,8 @@ html.device-mobile .dock-tooltip {
   border-radius: 32px;
   background: radial-gradient(ellipse 58% 125% at 82% 104%, rgb(var(--glow) / 30%), transparent),
               rgb(24 26 32 / 60%);
-  -webkit-backdrop-filter: blur(24px);
-  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(38px);
+  backdrop-filter: blur(38px);
 }
 
 #downloadAndroid {
