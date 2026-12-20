@@ -189,21 +189,12 @@ html.device-desktop .footer-app-android {
 }
 
 html.device-desktop .download-grid {
-  grid-template-columns: minmax(0, 580px);
+  grid-template-columns: minmax(0, 1040px);
   justify-content: center;
 }
 
-html.device-desktop .download-header {
-  text-align: center;
-  margin-inline: auto;
-}
-
-html.device-mobile .only-desktop {
-  display: none;
-}
-
 html.device-mobile .only-mobile {
-  display: inline;
+  display: block;
 }
 
 html.device-mobile .dock-item--specs,
@@ -950,12 +941,6 @@ html.device-mobile .dock-tooltip {
   height: 48px;
 }
 
-.download-svg--apple {
-  width: 44px;
-  height: 44px;
-  transform: translateY(-2px);
-}
-
 .download-platform {
   font-family: var(--display);
   font-size: 1.32rem;
@@ -980,6 +965,85 @@ html.device-mobile .dock-tooltip {
   padding-top: 4px;
   display: flex;
   align-items: center;
+}
+
+#downloadMac {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  gap: 36px;
+  padding: clamp(32px, 5vw, 68px);
+  background: radial-gradient(ellipse 52% 115% at 82% 104%, #163b69, transparent),
+              linear-gradient(115deg, #101012 40%, #101824);
+  border-radius: 32px;
+}
+
+.mac-system {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.94rem;
+  color: #d3d5da;
+}
+
+.download-svg--apple {
+  width: 21px;
+  height: 21px;
+  margin-bottom: 3px;
+}
+
+.mac-copy .download-title {
+  margin: 14px 0 32px;
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  letter-spacing: -0.045em;
+}
+
+.mac-copy .download-meta {
+  margin-top: 14px;
+  color: #b7bbc3;
+}
+
+.mac-guide {
+  margin: 0;
+  text-align: center;
+  color: #e0e7f2;
+  text-wrap: balance;
+}
+
+.mac-transfer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6%;
+  margin-bottom: 20px;
+}
+
+.mac-transfer img, .mac-folder {
+  width: min(32%, 112px);
+  height: auto;
+  filter: drop-shadow(0 10px 12px #0004);
+}
+
+.mac-arrow {
+  width: 18%;
+  color: #d8eaff;
+}
+
+@media (max-width: 800px) {
+  #downloadMac {
+    grid-template-columns: 1fr;
+    text-align: center;
+    background: linear-gradient(165deg, #101012 42%, #142e51);
+  }
+
+  .mac-system, .mac-copy .download-cta-row {
+    justify-content: center;
+  }
+
+  .mac-guide {
+    max-width: 360px;
+    margin-inline: auto;
+  }
 }
 
 /* =========================================================
