@@ -980,6 +980,7 @@ html.device-mobile .dock-tooltip {
 
 .mac-system {
   display: flex;
+  justify-content: center;
   align-items: center;
   gap: 9px;
   font-size: 0.94rem;
@@ -993,14 +994,9 @@ html.device-mobile .dock-tooltip {
 }
 
 .mac-copy .download-title {
-  margin: 14px 0 32px;
+  margin: 0 0 28px;
   font-size: clamp(2rem, 4vw, 3.25rem);
   letter-spacing: -0.045em;
-}
-
-.mac-copy .download-meta {
-  margin-top: 14px;
-  color: #b7bbc3;
 }
 
 .mac-guide {
@@ -1036,7 +1032,7 @@ html.device-mobile .dock-tooltip {
     background: linear-gradient(165deg, #101012 42%, #142e51);
   }
 
-  .mac-system, .mac-copy .download-cta-row {
+  .mac-copy .download-cta-row {
     justify-content: center;
   }
 
