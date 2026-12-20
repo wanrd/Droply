@@ -896,9 +896,9 @@ html.device-mobile .dock-tooltip {
   border: 1px solid var(--border);
   border-radius: 32px;
   background: radial-gradient(ellipse 58% 125% at 82% 104%, rgb(var(--glow) / 30%), transparent),
-              rgb(32 34 40 / 30%);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+              rgb(24 26 32 / 60%);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
 }
 
 #downloadAndroid {
@@ -963,7 +963,7 @@ html.device-mobile .dock-tooltip {
     grid-template-columns: 1fr;
     text-align: center;
     background: radial-gradient(ellipse 95% 66% at 50% 100%, rgb(var(--glow) / 30%), transparent),
-                rgb(32 34 40 / 30%);
+                rgb(24 26 32 / 60%);
   }
 
   #downloadAndroid .download-title {
@@ -1153,21 +1153,50 @@ html.device-mobile .dock-tooltip {
 }
 
 @media (max-width: 768px) {
+  .container {
+    width: min(100% - 2 * clamp(16px, 5vw, 28px), 580px);
+  }
   section[id] {
     scroll-margin-top: 24px;
   }
   .hero-stage {
-    min-height: 92svh;
-    padding: 28px 0 88px;
+    min-height: max(440px, 100svh - 64px);
+    padding: max(28px, env(safe-area-inset-top)) 0 54px;
+  }
+  .hero-shell {
+    justify-content: center;
+    gap: clamp(32px, 7svh, 64px);
+  }
+  .hero-centerpiece {
+    width: 100%;
+    margin: 0;
+  }
+  .hero-lead, .hero-actions {
+    max-width: 460px;
+  }
+  .hero-lead, .manifesto-text, .app-quote, .text-animate-title {
+    text-wrap: balance;
+  }
+  .app-quote {
+    font-size: clamp(1.25rem, 5.6vw, 1.65rem);
+  }
+  .spec-name {
+    font-size: clamp(1.125rem, 5.2vw, 1.375rem);
+  }
+  .text-animate-title {
+    font-size: clamp(1.5rem, 6.8vw, 2rem);
   }
   .hero-wordmark {
-    font-size: clamp(4.8rem, 25.5vw, 9rem);
+    font-size: clamp(4.8rem, 28.5vw, 11rem);
   }
   .hero-bottom-bar {
-    gap: 18px;
+    align-items: center;
+    text-align: center;
+    gap: 24px;
+    padding-top: 0;
   }
   .hero-lead {
-    font-size: 0.94rem;
+    font-size: clamp(0.9375rem, 4vw, 1.0625rem);
     line-height: 1.5;
   }
   .hero-actions {
@@ -1178,15 +1207,20 @@ html.device-mobile .dock-tooltip {
   .pill-cta {
     flex: 1;
     justify-content: center;
-    padding: 12px 14px;
-    font-size: 0.82rem;
+    min-height: 46px;
+    gap: 7px;
+    padding: 12px clamp(9px, 3vw, 16px);
+    font-size: clamp(0.8125rem, 3.6vw, 0.9375rem);
     white-space: nowrap;
   }
+  .download-cta-row .pill-cta {
+    padding-inline: 24px;
+  }
   .pair-section {
-    padding: 52px 0;
+    padding: 64px 0 48px;
   }
   .manifesto-text {
-    font-size: clamp(1.38rem, 5.4vw, 1.85rem);
+    font-size: clamp(1.25rem, 5.6vw, 1.65rem);
   }
   .pair-note {
     font-size: 0.92rem;
@@ -1207,7 +1241,7 @@ html.device-mobile .dock-tooltip {
     width: 70px;
   }
   .code-compare-section {
-    padding: 48px 0 56px;
+    padding: 44px 0 24px;
   }
   .code-compare-bar {
     padding: 9px 12px;
@@ -1224,10 +1258,10 @@ html.device-mobile .dock-tooltip {
     padding: 1px 12px;
   }
   .specs-section {
-    padding: 52px 0 44px;
+    padding: 40px 0 20px;
   }
   .specs-header {
-    margin-bottom: 32px;
+    margin-bottom: 24px;
   }
   .spec-row {
     grid-template-columns: minmax(0, 1fr);
@@ -1239,32 +1273,41 @@ html.device-mobile .dock-tooltip {
     line-height: 1.45;
   }
   .download-section {
-    padding: 44px 0 56px;
+    padding: 28px 0 48px;
   }
   .download-card {
-    padding: 22px;
-    border-radius: 20px;
+    padding: clamp(26px, 8vw, 40px) 16px;
+    border-radius: 24px;
     gap: 30px;
   }
+  .download-title {
+    margin-bottom: 18px;
+  }
+  .install-transfer {
+    margin-bottom: 12px;
+  }
   .site-footer {
-    padding: 44px 0 64px;
+    padding: 36px 0 calc(82px + env(safe-area-inset-bottom));
   }
   .footer-grid-layout {
     gap: 28px;
     padding-bottom: 32px;
   }
   .footer-columns {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 16px;
   }
   .footer-col-title {
-    font-size: 0.76rem;
+    font-size: 0.9375rem;
     margin-bottom: 10px;
   }
   .footer-col-list {
-    gap: 7px;
+    gap: 4px;
   }
   .footer-col-list a {
-    font-size: 0.72rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    font-size: 0.875rem;
   }
 }
