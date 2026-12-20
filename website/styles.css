@@ -178,23 +178,10 @@ section[id] {
   transform: translateX(-50%) translateY(0);
 }
 
-.only-mobile {
-  display: none;
-}
-
 html.device-desktop .dock-item--android,
 html.device-desktop #downloadAndroid,
 html.device-desktop .footer-app-android {
   display: none;
-}
-
-html.device-desktop .download-grid {
-  grid-template-columns: minmax(0, 1040px);
-  justify-content: center;
-}
-
-html.device-mobile .only-mobile {
-  display: block;
 }
 
 html.device-mobile .dock-item--specs,
@@ -203,10 +190,6 @@ html.device-mobile .dock-item--mac,
 html.device-mobile #downloadMac,
 html.device-mobile .footer-app-mac {
   display: none;
-}
-
-html.device-mobile .download-grid {
-  grid-template-columns: 1fr;
 }
 
 html.device-mobile .top-dock-wrap {
@@ -878,87 +861,22 @@ html.device-mobile .dock-tooltip {
   padding: clamp(56px, 8vw, 108px) 0 clamp(76px, 10vw, 128px);
 }
 
-.download-header {
-  margin-bottom: clamp(32px, 4.5vw, 48px);
-  max-width: 700px;
+.download-grid {
+  display: grid;
+  max-width: 1040px;
+  margin-inline: auto;
+  gap: 28px;
 }
 
 .download-title {
   font-family: var(--display);
   text-wrap: balance;
-  font-size: clamp(1.7rem, 3.2vw, 2.8rem);
   font-weight: 700;
   line-height: 1.15;
-  letter-spacing: -0.025em;
-  color: #ffffff;
-}
-
-.download-lead {
-  margin-top: 14px;
-  font-size: 1rem;
-  color: var(--text-muted);
-  line-height: 1.58;
-}
-
-.download-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(18px, 3vw, 28px);
-}
-
-.download-card {
-  border: 1px solid var(--border);
-  border-radius: 24px;
-  background: #0d0d0f;
-  padding: clamp(26px, 3.5vw, 38px);
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  transition: border-color 0.25s ease;
-}
-
-#downloadAndroid:hover {
-  border-color: rgba(255, 255, 255, 0.24);
-}
-
-.download-card-top {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-
-.download-icon {
-  width: 56px;
-  height: 56px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.download-svg {
-  width: 48px;
-  height: 48px;
-}
-
-.download-platform {
-  font-family: var(--display);
-  font-size: 1.32rem;
-  font-weight: 700;
-  color: #ffffff;
-}
-
-.download-meta {
-  margin-top: 4px;
-  font-size: 0.88rem;
-  color: var(--text-muted);
-}
-
-.download-hint {
-  font-size: 0.96rem;
-  color: rgba(243, 243, 243, 0.78);
-  line-height: 1.55;
-  flex: 1;
+  color: #fff;
+  margin: 0 0 28px;
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  letter-spacing: -0.045em;
 }
 
 .download-cta-row {
@@ -967,18 +885,32 @@ html.device-mobile .dock-tooltip {
   align-items: center;
 }
 
-#downloadMac {
+.download-card {
+  --glow: 39 132 255;
+  --arrow: #d8eaff;
   display: grid;
   grid-template-columns: 1.1fr 1fr;
   align-items: center;
   gap: 36px;
   padding: clamp(32px, 5vw, 68px);
-  background: radial-gradient(ellipse 52% 115% at 82% 104%, #163b69, transparent),
-              linear-gradient(115deg, #101012 40%, #101824);
+  border: 1px solid var(--border);
   border-radius: 32px;
+  background: radial-gradient(ellipse 58% 125% at 82% 104%, rgb(var(--glow) / 30%), transparent),
+              rgb(32 34 40 / 30%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
 
-.mac-system {
+#downloadAndroid {
+  --glow: 37 215 113;
+  --arrow: #d8ffea;
+}
+
+#downloadAndroid .download-title {
+  font-size: clamp(1.5rem, 3.55vw, 2.85rem);
+}
+
+.install-system {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -987,33 +919,27 @@ html.device-mobile .dock-tooltip {
   color: #d3d5da;
 }
 
-.download-svg--apple {
+.download-svg {
   width: 21px;
   height: 21px;
   margin-bottom: 3px;
 }
 
-.mac-copy {
+.install-copy {
   display: grid;
   justify-items: center;
   justify-self: start;
   text-align: center;
 }
 
-.mac-copy .download-title {
-  margin: 0 0 28px;
-  font-size: clamp(2rem, 4vw, 3.25rem);
-  letter-spacing: -0.045em;
-}
-
-.mac-guide {
+.install-guide {
   margin: 0;
   text-align: center;
   color: #e0e7f2;
   text-wrap: balance;
 }
 
-.mac-transfer {
+.install-transfer {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1021,29 +947,34 @@ html.device-mobile .dock-tooltip {
   margin-bottom: 20px;
 }
 
-.mac-transfer img, .mac-folder {
+.install-transfer img, .install-folder {
   width: min(32%, 112px);
   height: auto;
   filter: drop-shadow(0 10px 12px #0004);
 }
 
-.mac-arrow {
+.install-arrow {
   width: 18%;
-  color: #d8eaff;
+  color: var(--arrow);
 }
 
 @media (max-width: 800px) {
-  #downloadMac {
+  .download-card {
     grid-template-columns: 1fr;
     text-align: center;
-    background: linear-gradient(165deg, #101012 42%, #142e51);
+    background: radial-gradient(ellipse 95% 66% at 50% 100%, rgb(var(--glow) / 30%), transparent),
+                rgb(32 34 40 / 30%);
   }
 
-  .mac-copy {
+  #downloadAndroid .download-title {
+    font-size: clamp(1.4rem, 7vw, 2.2rem);
+  }
+
+  .install-copy {
     justify-self: center;
   }
 
-  .mac-guide {
+  .install-guide {
     max-width: 360px;
     margin-inline: auto;
   }
@@ -1189,13 +1120,11 @@ html.device-mobile .dock-tooltip {
     align-items: flex-start;
   }
   .pair-layout,
-  .download-grid,
   .code-compare-grid {
     grid-template-columns: 1fr;
     gap: 0;
   }
-  .pair-layout,
-  .download-grid {
+  .pair-layout {
     gap: 28px;
   }
   .code-compare-pane--left {
@@ -1315,7 +1244,7 @@ html.device-mobile .dock-tooltip {
   .download-card {
     padding: 22px;
     border-radius: 20px;
-    gap: 16px;
+    gap: 30px;
   }
   .site-footer {
     padding: 44px 0 64px;
