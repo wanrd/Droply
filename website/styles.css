@@ -993,6 +993,13 @@ html.device-mobile .dock-tooltip {
   margin-bottom: 3px;
 }
 
+.mac-copy {
+  display: grid;
+  justify-items: center;
+  justify-self: start;
+  text-align: center;
+}
+
 .mac-copy .download-title {
   margin: 0 0 28px;
   font-size: clamp(2rem, 4vw, 3.25rem);
@@ -1032,8 +1039,8 @@ html.device-mobile .dock-tooltip {
     background: linear-gradient(165deg, #101012 42%, #142e51);
   }
 
-  .mac-copy .download-cta-row {
-    justify-content: center;
+  .mac-copy {
+    justify-self: center;
   }
 
   .mac-guide {
