@@ -8,6 +8,18 @@
     text3dFlip: document.getElementById('text3dFlip')
   };
 
+  document.querySelectorAll('.pill-cta').forEach(button => {
+    button.addEventListener('pointerdown', event => {
+      if (event.pointerType !== 'touch' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      button.animate([
+        { transform: 'scale(1)' },
+        { transform: 'scale(1.06)', offset: 0.35 },
+        { transform: 'scale(0.99)', offset: 0.7 },
+        { transform: 'scale(1)' }
+      ], { duration: 420, easing: 'ease-out' });
+    });
+  });
+
   function syncDetectedDeviceClass() {
     const ua = navigator.userAgent || '';
     const isMobileUA = /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);

@@ -425,19 +425,15 @@ html.device-mobile .dock-tooltip {
   font-weight: 600;
   text-decoration: none;
   flex-shrink: 0;
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
-}
-
-.download-cta-row .pill-cta:hover {
-  transform: translateY(-2px);
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .hero-actions .pill-cta {
+  .pill-cta {
     transition: transform 420ms cubic-bezier(0.22, 1.65, 0.36, 1), background-color 0.25s ease;
   }
 
-  .hero-actions .pill-cta:hover {
+  .pill-cta:hover {
     transform: scale(1.06);
   }
 }
@@ -936,12 +932,11 @@ html.device-mobile .dock-tooltip {
   display: flex;
   flex-direction: column;
   gap: 20px;
-  transition: border-color 0.25s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: border-color 0.25s ease;
 }
 
 .download-card:hover {
   border-color: rgba(255, 255, 255, 0.24);
-  transform: translateY(-2px);
 }
 
 .download-card-top {
