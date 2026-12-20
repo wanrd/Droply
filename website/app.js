@@ -8,18 +8,6 @@
     text3dFlip: document.getElementById('text3dFlip')
   };
 
-  document.querySelectorAll('.pill-cta').forEach(button => {
-    button.addEventListener('pointerdown', event => {
-      if (event.pointerType !== 'touch' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      button.animate([
-        { transform: 'scale(1)' },
-        { transform: 'scale(1.06)', offset: 0.35 },
-        { transform: 'scale(0.99)', offset: 0.7 },
-        { transform: 'scale(1)' }
-      ], { duration: 420, easing: 'ease-out' });
-    });
-  });
-
   function syncDetectedDeviceClass() {
     const ua = navigator.userAgent || '';
     const isMobileUA = /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
@@ -94,6 +82,67 @@
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const supportsHoverMagnify = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  // Keep the spring's velocity when the pointer changes direction mid-animation.
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll('.pill-cta').forEach(button => {
+    let scale = 1, velocity = 0, target = 1;
+    let frame = 0, lastTime = 0, touchTimer;
+    let hovered = false;
+
+    function step(now) {
+      const dt = Math.max(0, now - lastTime) / 1000;
+      lastTime = now;
+      // Exact damped spring, independent of the display refresh rate.
+      const offset = scale - target;
+      const decay = Math.exp(-13 * dt);
+      const cos = Math.cos(14 * dt);
+      const sin = Math.sin(14 * dt);
+      const slope = (velocity + 13 * offset) / 14;
+      scale = target + decay * (offset * cos + slope * sin);
+      velocity = decay * (velocity * cos - (14 * offset + 13 * slope) * sin);
+      if (Math.abs(scale - target) < 0.0001 && Math.abs(velocity) < 0.002) {
+        scale = target;
+        velocity = frame = 0;
+      } else {
+        frame = requestAnimationFrame(step);
+      }
+      button.style.transform = scale === 1 ? '' : `scale(${scale})`;
+    }
+
+    function animateTo(next) {
+      if (reducedMotion.matches || target === next) return;
+      target = next;
+      if (!frame) {
+        lastTime = performance.now();
+        frame = requestAnimationFrame(step);
+      }
+    }
+
+    button.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'touch') return;
+      hovered = true;
+      animateTo(1.05);
+    });
+    button.addEventListener('pointerleave', event => {
+      if (event.pointerType === 'touch') return;
+      hovered = false;
+      animateTo(1);
+    });
+    button.addEventListener('pointerdown', event => {
+      if (event.pointerType !== 'touch') return;
+      clearTimeout(touchTimer);
+      animateTo(1.05);
+      touchTimer = setTimeout(() => animateTo(hovered ? 1.05 : 1), 155);
+    });
+    reducedMotion.addEventListener('change', () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(touchTimer);
+      scale = target = 1;
+      velocity = frame = 0;
+      button.style.transform = '';
+    });
+  });
 
   // =========================================================
   // SITE-WIDE MAGIC UI METEORS SHOWER (LIGHTWEIGHT COUNT)
