@@ -865,9 +865,9 @@ html.device-mobile .dock-tooltip {
 .spec-row {
   position: relative;
   display: grid;
-  grid-template-columns: 72px 1fr 1.45fr;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   gap: 24px;
-  align-items: baseline;
+  align-items: center;
   padding: 30px 18px;
   border-bottom: 1px solid var(--border);
   overflow: hidden;
@@ -878,23 +878,19 @@ html.device-mobile .dock-tooltip {
   background: rgba(255, 255, 255, 0.025);
 }
 
-.spec-index {
-  font-family: var(--display);
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.45);
-}
-
 .spec-name {
   font-family: var(--display);
-  font-size: 1.12rem;
+  font-size: clamp(1.125rem, 1.8vw, 1.375rem);
+  line-height: 1.25;
+  text-wrap: balance;
   font-weight: 700;
   color: #ffffff;
 }
 
 .spec-value {
   color: var(--text-muted);
-  font-size: 0.96rem;
+  font-size: 1rem;
+  text-wrap: pretty;
 }
 
 /* =========================================================
@@ -1161,7 +1157,6 @@ html.device-mobile .dock-tooltip {
     max-width: 380px;
   }
   .spec-row {
-    grid-template-columns: 44px 1fr 1.25fr;
     gap: 14px;
     padding: 22px 12px;
   }
@@ -1253,22 +1248,12 @@ html.device-mobile .dock-tooltip {
     margin-bottom: 32px;
   }
   .spec-row {
-    grid-template-columns: 32px 1fr;
-    gap: 4px 12px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
     padding: 18px 8px;
   }
-  .spec-index {
-    grid-row: 1 / 3;
-    align-self: start;
-    padding-top: 2px;
-    font-size: 0.78rem;
-  }
-  .spec-name {
-    font-size: 1rem;
-  }
   .spec-value {
-    grid-column: 2;
-    font-size: 0.88rem;
+    font-size: 0.9375rem;
     line-height: 1.45;
   }
   .download-section {
