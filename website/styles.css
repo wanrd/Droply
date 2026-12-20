@@ -7,7 +7,7 @@
   --text-muted: #8a8a8e;
   --card-ink: #f5f5f5;
   --card-ink-muted: rgba(245, 245, 245, 0.72);
-  --display: "Unbounded", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+  --display: "Montserrat", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
   --condensed: "Antonio", -apple-system-condensed, "SF Pro Display", sans-serif;
   --sans: "Manrope", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
 }
@@ -468,7 +468,7 @@ html.device-mobile .dock-tooltip {
 
 .manifesto-text {
   font-family: var(--display);
-  font-weight: 400;
+  font-weight: 600;
   font-size: clamp(1.45rem, 2.55vw, 2.25rem);
   line-height: 1.24;
   letter-spacing: -0.025em;
@@ -841,7 +841,7 @@ html.device-mobile .dock-tooltip {
 .app-quote {
   font-family: var(--display);
   font-size: clamp(1.45rem, 2.75vw, 2.55rem);
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1.24;
   letter-spacing: -0.025em;
   max-width: 980px;
@@ -871,14 +871,14 @@ html.device-mobile .dock-tooltip {
 .spec-index {
   font-family: var(--display);
   font-size: 0.85rem;
-  font-weight: 500;
+  font-weight: 700;
   color: rgba(255, 255, 255, 0.45);
 }
 
 .spec-name {
   font-family: var(--display);
   font-size: 1.12rem;
-  font-weight: 500;
+  font-weight: 700;
   color: #ffffff;
 }
 
@@ -901,8 +901,9 @@ html.device-mobile .dock-tooltip {
 
 .download-title {
   font-family: var(--display);
+  text-wrap: balance;
   font-size: clamp(1.7rem, 3.2vw, 2.8rem);
-  font-weight: 500;
+  font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.025em;
   color: #ffffff;
@@ -966,7 +967,7 @@ html.device-mobile .dock-tooltip {
 .download-platform {
   font-family: var(--display);
   font-size: 1.32rem;
-  font-weight: 500;
+  font-weight: 700;
   color: #ffffff;
 }
 
