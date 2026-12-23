@@ -5,7 +5,7 @@
   const elements = {
     siteMeteors: document.getElementById('siteMeteors'),
     topDock: document.getElementById('topDock'),
-
+    text3dFlip: document.getElementById('text3dFlip')
   };
 
   function syncDetectedDeviceClass() {
@@ -29,9 +29,57 @@
         }
       }
     },
-    { threshold: 0.04 }
+    { threshold: 0.14 }
   );
   document.querySelectorAll('[data-reveal]').forEach((el) => revealObserver.observe(el));
+
+  // Magic UI TextAnimate ("blurInUp" by character)
+  const textAnimateEls = document.querySelectorAll('[data-text-animate]');
+  if (textAnimateEls.length) {
+    textAnimateEls.forEach((el) => {
+      const text = el.textContent || '';
+      el.setAttribute('aria-label', text);
+      el.setAttribute('data-ta-ready', '1');
+      el.textContent = '';
+      const frag = document.createDocumentFragment();
+      let charIdx = 0;
+      text.split(/(\s+)/).forEach((token) => {
+        if (!token) return;
+        if (/^\s+$/.test(token)) {
+          frag.appendChild(document.createTextNode(token));
+          charIdx += token.length;
+          return;
+        }
+        const wordWrap = document.createElement('span');
+        wordWrap.style.display = 'inline-block';
+        wordWrap.style.whiteSpace = 'nowrap';
+        wordWrap.setAttribute('aria-hidden', 'true');
+        Array.from(token).forEach((ch) => {
+          const span = document.createElement('span');
+          span.className = 'ta-char';
+          span.style.setProperty('--ta-i', String(charIdx++));
+          span.textContent = ch;
+          wordWrap.appendChild(span);
+        });
+        frag.appendChild(wordWrap);
+      });
+      el.appendChild(frag);
+    });
+
+    const textAnimObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-animated');
+            textAnimObserver.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.2 }
+    );
+    textAnimateEls.forEach((el) => textAnimObserver.observe(el));
+  }
+
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const supportsHoverMagnify = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
@@ -207,109 +255,103 @@
     }
   })();
 
-  const play = document.querySelector('#play');
-  const progress = document.querySelector('progress');
-  const percent = document.querySelector('#percent');
-  const pulse = document.querySelector('.wire span');
-  play.addEventListener('click', () => {
-    const start = performance.now();
-    play.disabled = true;
-    play.textContent = 'Идёт передача…';
-    function update(now) {
-      const t = reducedMotion.matches ? 1 : clamp((now - start) / 3200);
-      progress.value = Math.floor(t * 100);
-      pulse.style.left = percent.textContent = progress.value + '%';
-      if (t < 1) requestAnimationFrame(update);
-      else {
-        play.textContent = 'Повторить пример';
-        play.disabled = false;
-      }
-    }
-    requestAnimationFrame(update);
-  });
+  // =========================================================
+  // MAGIC UI TEXT 3D FLIP (STAGGERED PER-CHARACTER CUBE FLIP)
+  // =========================================================
+  (() => {
+    const flipEl = elements.text3dFlip;
+    if (!flipEl) return;
 
-  // Two bundles of light carry packets along the same paths in opposite directions.
-  const canvas = document.querySelector('#stream');
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  let w, h, frame = 0, visible = false, previous = -100;
-  const colors = ['255,63,75', '103,97,255'];
-  function draw(time) {
-    ctx.clearRect(0, 0, w, h);
-    ctx.globalCompositeOperation = 'lighter';
-    const mobile = w < 770;
-    const t = time / 1000;
-    const center = h * (mobile ? .85 : .83);
-    for (let side = 0; side < 2; side++) {
-      ctx.save();
-      if (side) { ctx.translate(w,0); ctx.scale(-1,1); }
-      const color = colors[side];
-      const phase = t * .38 + side * 2;
-      const rise = h * (mobile ? .24 : .54);
-      const start = center - rise * (.92 + .12 * Math.sin(phase));
-      const glow = ctx.createRadialGradient(0,start,0,0,start,.43*w);
-      glow.addColorStop(0,'rgba('+color+',.22)');
-      glow.addColorStop(1,'rgba('+color+',0)');
-      ctx.fillStyle = glow;
-      ctx.fillRect(0,0,w,h);
-      const ramp = ctx.createLinearGradient(0,0,w*.78,0);
-      ramp.addColorStop(0,side ? '#2884ff' : '#ff4128');
-      ramp.addColorStop(.38,side ? '#764eff' : '#ff1952');
-      ramp.addColorStop(.64,side ? '#ae54ff' : '#fc348b');
-      ramp.addColorStop(1,'rgba('+color+',0)');
-      ctx.strokeStyle = ramp;
-      // The control points fan apart at the edges and cross below the wordmark.
-      function point(x, f) {
-        const a = 1-x;
-        return a*a*a*(start + rise*f*.57) +
-          3*a*a*x*(center + rise*(.09 - f*.9 + .09*Math.cos(phase))) +
-          3*a*x*x*(center + rise*(f*.64 + .14*Math.sin(phase))) +
-          x*x*x*(center + rise*(.18 + f*.66));
-      }
-      const count = mobile ? 52 : 88;
-      for (let i=0; i<count; i++) {
-        const f = i/count - .5;
-        ctx.globalAlpha = .05 + .28 * Math.pow(Math.cos(f*3.14), 12);
-        ctx.lineWidth = i%7 ? .65 : 1.25;
-        ctx.beginPath();
-        for (let k=0;k<=90;k++) {
-          const x = k/90;
-          ctx.lineTo(x*w*.78, point(x,f));
-        }
-        ctx.stroke();
-        const x = (i*.618 + t*(.07 + (i%6)*.008))%1;
-        ctx.globalAlpha = Math.pow(1-x,1.3)*.95;
-        ctx.fillStyle = 'white';
-        ctx.beginPath();
-        ctx.arc(x*w*.78,point(x,f), i%7 ? .7 : 1.5, 0,Math.PI*2);
-        ctx.fill();
-      }
-      ctx.restore();
+    const words = (flipEl.dataset.flipWords || '')
+      .split(',')
+      .map((w) => w.trim())
+      .filter(Boolean);
+    if (words.length < 2) return;
+
+    let currentIdx = 0;
+    let isFlipping = false;
+    let flipFinishTimer = 0;
+    let autoTimer = 0;
+    let isInView = false;
+
+    function createWordLayer(word, extraClass) {
+      const layer = document.createElement('span');
+      layer.className = extraClass ? `text-3d-flip-layer ${extraClass}` : 'text-3d-flip-layer';
+      layer.setAttribute('aria-hidden', 'true');
+      Array.from(word).forEach((ch, idx) => {
+        const span = document.createElement('span');
+        span.className = 'text-3d-flip-ch';
+        span.style.setProperty('--flip-d', `${idx * 32}ms`);
+        span.textContent = ch;
+        layer.appendChild(span);
+      });
+      return layer;
     }
-  }
-  function tick(now) {
-    if (now - previous >= 32) { draw(now); previous = now; }
-    frame = requestAnimationFrame(tick);
-  }
-  function sync() {
-    cancelAnimationFrame(frame);
-    if (!visible || document.hidden) return;
-    if (reducedMotion.matches) draw(0);
-    else frame = requestAnimationFrame(tick);
-  }
-  new ResizeObserver(() => {
-    const ratio = Math.min(2, devicePixelRatio);
-    w = canvas.clientWidth;
-    h = canvas.clientHeight;
-    canvas.width = Math.round(w * ratio);
-    canvas.height = Math.round(h * ratio);
-    ctx.setTransform(ratio,0,0,ratio,0,0);
-    draw(0);
-  }).observe(canvas);
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    sync();
-  }).observe(canvas);
-  document.addEventListener('visibilitychange',sync);
-  reducedMotion.addEventListener('change',sync);
+
+    let activeLayer = createWordLayer(words[0]);
+    flipEl.textContent = '';
+    flipEl.appendChild(activeLayer);
+
+    function triggerFlip() {
+      if (isFlipping) return;
+      const nextIdx = (currentIdx + 1) % words.length;
+      if (prefersReducedMotion) {
+        currentIdx = nextIdx;
+        activeLayer = createWordLayer(words[currentIdx]);
+        flipEl.textContent = '';
+        flipEl.appendChild(activeLayer);
+        return;
+      }
+
+      isFlipping = true;
+      const outgoing = activeLayer;
+      outgoing.classList.add('text-3d-flip-layer--leaving');
+
+      const nextWord = words[nextIdx];
+      const incoming = createWordLayer(nextWord, 'text-3d-flip-layer--incoming text-3d-flip-layer--entering');
+      flipEl.appendChild(incoming);
+
+      const maxChars = Math.max(words[currentIdx].length, nextWord.length);
+      const totalMs = 540 + Math.max(0, maxChars - 1) * 32;
+      clearTimeout(flipFinishTimer);
+      flipFinishTimer = window.setTimeout(() => {
+        outgoing.remove();
+        incoming.classList.remove('text-3d-flip-layer--incoming', 'text-3d-flip-layer--entering');
+        activeLayer = incoming;
+        currentIdx = nextIdx;
+        isFlipping = false;
+      }, totalMs);
+    }
+
+    const parentHeadline = flipEl.closest('.manifesto-text') || flipEl;
+    parentHeadline.addEventListener('mouseenter', () => {
+      if (!isFlipping) triggerFlip();
+    });
+
+    function startAutoCycle() {
+      if (autoTimer || prefersReducedMotion) return;
+      autoTimer = window.setInterval(() => {
+        if (isInView && !document.hidden) triggerFlip();
+      }, 2600);
+    }
+
+    function stopAutoCycle() {
+      if (!autoTimer) return;
+      clearInterval(autoTimer);
+      autoTimer = 0;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isInView = entries.some((entry) => entry.isIntersecting);
+        if (isInView) {
+          startAutoCycle();
+        } else {
+          stopAutoCycle();
+        }
+      },
+      { threshold: 0.25 }
+    );
+    observer.observe(flipEl);
+  })();
 })();
