@@ -35,7 +35,7 @@
   <link rel="apple-touch-icon" href="assets/droply-icon.png?v=2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@600;700&family=Inter:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
   <script>
     (function () {
       var ua = navigator.userAgent || '';
@@ -47,7 +47,7 @@
       );
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=61">
+  <link rel="stylesheet" href="styles.css?v=62">
 </head>
 <body>
   <!-- SITE-WIDE MAGIC UI METEORS PERIMETER SHOWER -->
@@ -114,101 +114,53 @@
     </div>
   </nav>
 
-  <main>
-    <!-- BLOCK 01: PURE BLACK HERO WITH MAGIC UI METEORS -->
-    <section id="hero" class="hero-stage" data-scroll-section="hero">
-      <div class="container hero-shell">
-        <div class="hero-centerpiece" id="heroCenterpiece">
-          <h1 class="hero-wordmark" id="heroWordmark">Droply</h1>
-        </div>
-
-        <div class="hero-bottom-bar" id="heroBottomBar">
-          <p class="hero-lead">
-            Передача файлов, целых папок и заметок между Android и MacBook
-            напрямую по вашему <span class="nowrap">Wi&#8209;Fi</span>. Без проводов и лишних шагов.
-          </p>
-          <div class="hero-actions">
-            <a href="#download" class="pill-cta pill-cta--ghost">
-              <span>Установить</span>
-              <span class="cta-arrow">↓</span>
-            </a>
-            <a href="#bridge-pair" class="pill-cta pill-cta--primary">
-              <span>Смотреть дальше</span>
-              <span class="cta-arrow">↓</span>
-            </a>
-          </div>
+  <main id="content">
+    <section class="section hero" id="hero" data-od-id="hero">
+      <canvas id="stream" aria-hidden="true"></canvas>
+      <div class="container hero-center">
+        <img class="brand-icon" src="assets/droply-icon.png" alt="" width="104" height="104">
+        <h1>Droply</h1>
+        <p class="lead">Передавайте файлы между Android и Mac<br> по Wi‑Fi. Без кабелей и облака.</p>
+        <div class="actions">
+          <a class="pill-cta pill-cta--primary" href="#download">Скачать Droply <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3"/></svg></a>
+          <a class="pill-cta pill-cta--ghost" href="#bridge-pair">Как это работает</a>
         </div>
       </div>
     </section>
-
-    <!-- BLOCK 02: TEXT ON LEFT + ANDROID (GREEN) <-> APPLE (WHITE) BRIDGE ON RIGHT -->
-    <section id="bridge-pair" class="pair-section" data-reveal>
-      <div class="container">
-        <div class="pair-layout">
-          <div class="pair-copy">
-            <h2 class="manifesto-text">
-              Передавайте файлы, папки и заметки между Android и MacBook
-              <span
-                class="text-3d-flip accent-highlight"
-                id="text3dFlip"
-                data-flip-words="быстро,безопасно,прямо"
-                aria-label="быстро, безопасно, прямо"
-              ><span class="text-3d-flip-word">быстро</span></span>
-            </h2>
-            <p class="pair-note">
-              На скорости локального <span class="nowrap">Wi&#8209;Fi</span>, без облаков, сжатия и кабелей — всё шифруется по AES&#8209;256&#8209;GCM и остаётся только на ваших устройствах.
-            </p>
-          </div>
-
-          <div class="pair-diagram" aria-label="Прямое двустороннее соединение только между Android и MacBook">
-            <!-- Green Android Icon -->
-            <div class="device-node" aria-hidden="true">
-              <div class="device-glyph">
-                <svg class="device-svg device-svg--android" viewBox="0 0 24 24">
-                  <defs>
-                    <linearGradient id="androidGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                      <stop offset="0%" stop-color="#52EE98" />
-                      <stop offset="100%" stop-color="#2BBF6A" />
-                    </linearGradient>
-                  </defs>
-                  <path fill="url(#androidGrad)" d="M17.523 15.341a.999.999 0 1 1 0-1.998.999.999 0 0 1 0 1.998m-11.046 0a.999.999 0 1 1 0-1.998.999.999 0 0 1 0 1.998M17.87 9.47l1.825-3.162a.38.38 0 0 0-.139-.519.38.38 0 0 0-.52.139l-1.849 3.204A11.46 11.46 0 0 0 12 8.133c-1.854 0-3.6.373-5.187.999L4.964 5.928a.38.38 0 0 0-.52-.139.38.38 0 0 0-.139.519L6.13 9.47C2.968 11.17.826 14.374.5 18.14h23c-.326-3.766-2.468-6.97-5.63-8.67"/>
-                </svg>
-              </div>
-            </div>
-
-            <!-- Static White Bidirectional Arrows -->
-            <div class="bridge-link" aria-hidden="true">
-              <svg class="bridge-bidir-svg" viewBox="0 0 84 32" fill="none">
-                <line x1="6" y1="10" x2="76" y2="10" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
-                <polyline points="69 4 77 10 69 16" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                <line x1="78" y1="22" x2="8" y2="22" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
-                <polyline points="15 16 7 22 15 28" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </div>
-
-            <!-- White Apple Icon -->
-            <div class="device-node" aria-hidden="true">
-              <div class="device-glyph">
-                <svg class="device-svg device-svg--apple" viewBox="0 0 24 24" fill="#FFFFFF">
-                  <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/>
-                </svg>
-              </div>
-            </div>
-          </div>
+    <section class="section container hero-split" id="bridge-pair" data-od-id="hero-split" data-reveal>
+      <div>
+        <h2>Одна сеть.<br>Два устройства.</h2>
+        <p>Подключите телефон и Mac к одной сети Wi‑Fi. Откройте Droply на обоих устройствах и отсканируйте телефоном QR‑код на экране Mac.</p>
+        <p>Выберите файлы и подтвердите приём на втором устройстве.</p>
+      </div>
+      <figure class="demo">
+        <div class="route" aria-hidden="true">
+          <svg class="phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4q0-2 2-2h8q2 0 2 2v16q0 2-2 2H8q-2 0-2-2ZM11 19h2"/></svg>
+          <div class="wire"><span></span></div>
+          <svg class="laptop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17V6q0-1 1-1h14q1 0 1 1v11M2 17h20l-1 2H3Z"/></svg>
         </div>
+        <figcaption>Пример передачи</figcaption>
+        <div class="file"><span id="filename">Фотографии.zip</span><output id="percent" aria-live="off">0%</output></div>
+        <progress value="0" max="100" aria-label="Пример передачи"></progress>
+        <button type="button" class="pill-cta pill-cta--ghost" id="play">Запустить пример</button>
+      </figure>
+    </section>
+    <section class="section container" id="specs" data-od-id="features" data-reveal>
+      <h2>Что можно отправить</h2>
+      <div class="grid-3">
+        <article class="feature"><svg class="feature-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h16q1 0 1 1v16q0 1-1 1H4q-1 0-1-1V4q0-1 1-1ZM3 17l5-5 4 4 4-5 5 6M15 8h.1"/></svg><h3>Фото и видео</h3><p>Отправляйте оригиналы без сжатия. Droply сверяет контрольную сумму каждого файла после передачи.</p></article>
+        <article class="feature"><svg class="feature-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6q0-2 2-2h5l3 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2ZM2 10h20"/></svg><h3>Целые папки</h3><p>Вложенные папки и файлы останутся на своих местах. Собирать архив перед отправкой не нужно.</p></article>
+        <article class="feature"><svg class="feature-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14q2 0 2 2v11l-5 5H5q-2 0-2-2V5q0-2 2-2ZM8 9h8M8 13h5M15 21v-6h6"/></svg><h3>Текст и ссылки</h3><p>Перешлите заметку с телефона на Mac или обратно. Получатель сможет сохранить её как файл .txt.</p></article>
+      </div>
+      <div class="notes">
+        <details><summary>Можно свернуть приложение?</summary><p>Да. Во время передачи Mac не засыпает. Следите за прогрессом в строке меню или на значке Droply в Dock. Когда всё будет готово, появится уведомление.</p></details>
+        <details><summary>Есть ли ограничение на размер файла?</summary><p>Droply передаёт данные блоками по 256 КБ и не ограничивает размер файла. На принимающем устройстве должно хватать свободного места.</p></details>
       </div>
     </section>
-
-    <!-- BLOCK 03: MAGIC UI TEXT ANIMATE + CODE COMPARISON -->
-    <section id="direct" class="code-compare-section" data-reveal>
-      <div class="container">
-        <div class="code-compare-head">
-          <h2 class="text-animate-title" id="codeSectionTitle" data-text-animate>Вот так выглядит структура</h2>
-          <p class="code-compare-sub">
-            Один криптографический канал <span class="nowrap">AES&#8209;256&#8209;GCM</span> и <span class="nowrap">HKDF&#8209;SHA256</span> нативный для Android и MacBook — без облаков и промежуточных серверов.
-          </p>
-        </div>
-
+    <section class="section container" id="direct" data-od-id="security" data-reveal>
+      <h2>Напрямую между устройствами</h2>
+      <p>Файлы остаются в вашей локальной сети. Droply шифрует данные с помощью AES‑256‑GCM и использует отдельные ключи для отправки и приёма.</p>
+      <details class="source"><summary>Как устроено шифрование</summary>
         <div class="code-compare-shell">
           <div class="code-compare-grid">
             <!-- Left pane: Android Kotlin -->
@@ -252,48 +204,10 @@
             </div>
           </div>
 
-          <div class="code-compare-vs" aria-hidden="true">VS</div>
         </div>
-      </div>
+      </details>
     </section>
-
-    <!-- BLOCK 04: REAL UNIQUE FEATURES DIRECTLY BELOW BLOCK 03 -->
-    <section id="specs" class="specs-section" data-reveal>
-      <div class="container">
-        <div class="specs-header">
-          <blockquote class="app-quote">
-            То, чего нет в браузерных обменниках и облаках —
-            <span class="accent-highlight">реальные возможности Droply, написанные нативно под Android и MacBook.</span>
-          </blockquote>
-        </div>
-
-        <div class="spec-grid">
-          <div class="spec-row" data-spotlight>
-            <h3 class="spec-name">Передача в фоне</h3>
-            <p class="spec-value">Во время передачи MacBook не засыпает. Даже если свернуть Droply, прогресс виден в строке меню и в Dock.</p>
-          </div>
-          <div class="spec-row" data-spotlight>
-            <h3 class="spec-name">Папки без сжатия</h3>
-            <p class="spec-value">Droply сохраняет структуру папок и передаёт файлы любого размера блоками по 256 КБ. Каждый файл проверяется по SHA‑256.</p>
-          </div>
-          <div class="spec-row" data-spotlight>
-            <h3 class="spec-name">Шифрование AES‑256‑GCM</h3>
-            <p class="spec-value">Для отправки и приёма Droply использует разные ключи. Приложение отклоняет повторные пакеты и очищает имена файлов от скрытых символов.</p>
-          </div>
-          <div class="spec-row" data-spotlight>
-            <h3 class="spec-name">Заметки и приём файлов</h3>
-            <p class="spec-value">Отправляйте заметки в формате .txt в обе стороны. Файлы сохраняются на диске только после подтверждения получателя.</p>
-          </div>
-          <div class="spec-row" data-spotlight>
-            <h3 class="spec-name">Уведомления поверх окон</h3>
-            <p class="spec-value">Когда передача завершится, на MacBook появится баннер. Он виден даже в полноэкранном режиме и не мешает печатать.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- BLOCK 05: REAL INSTALLERS FOR ANDROID & MACOS -->
-    <section id="download" class="download-section" data-reveal>
+    <section id="download" data-od-id="cta-strip" class="download-section" data-reveal>
       <div class="container">
         <div class="download-grid">
           <!-- Android APK Card -->
@@ -391,59 +305,13 @@
       </div>
     </section>
   </main>
-
-  <!-- SIMPLE FOOTER WITH FOUR GRIDS + BY.WANRD WATERMARK (ACETERNITY UI STYLE) -->
-  <footer class="site-footer" id="siteFooter">
-    <div class="container">
-      <div class="footer-grid-layout">
-        <div class="footer-brand">
-          <a href="#hero" class="footer-logo-link">
-            <img src="assets/droply-icon.png?v=2" alt="" class="footer-logo-img" width="28" height="28">
-            <span class="footer-logo-name">Droply</span>
-          </a>
-          <p class="footer-tagline">Прямой обмен файлами, папками и заметками между Android и MacBook по вашему Wi‑Fi.</p>
-        </div>
-
-        <nav class="footer-columns" aria-label="Навигация в подвале">
-          <div class="footer-col">
-            <h3 class="footer-col-title">Разделы</h3>
-            <ul class="footer-col-list">
-              <li><a href="#hero">Главная</a></li>
-              <li><a href="#direct">Структура</a></li>
-              <li><a href="#specs">Детали</a></li>
-              <li><a href="#download">Установка</a></li>
-            </ul>
-          </div>
-          <div class="footer-col">
-            <h3 class="footer-col-title">Приложения</h3>
-            <ul class="footer-col-list">
-              <li class="footer-app-android"><a href="downloads/Droply-Android.apk?v=20261203-3" download="Droply-Android.apk">Android APK</a></li>
-              <li class="footer-app-mac"><a href="downloads/Droply-macOS.dmg" download="Droply-macOS.dmg">macOS DMG</a></li>
-            </ul>
-          </div>
-          <div class="footer-col">
-            <h3 class="footer-col-title">Протокол</h3>
-            <ul class="footer-col-list">
-              <li><a href="#direct">AES‑256‑GCM</a></li>
-              <li><a href="#specs">SHA‑256</a></li>
-            </ul>
-          </div>
-          <div class="footer-col">
-            <h3 class="footer-col-title">Проект</h3>
-            <ul class="footer-col-list">
-              <li><a href="https://github.com/wanrd/Droply" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-              <li><a href="https://github.com/wanrd" target="_blank" rel="noopener noreferrer">wanrd</a></li>
-            </ul>
-          </div>
-        </nav>
-      </div>
-    </div>
-
-    <div class="footer-watermark-wrap" aria-label="BY.WANRD">
-      <div class="footer-watermark">BY.WANRD</div>
-    </div>
+  <footer class="container">
+    <a class="signature" href="#hero"><img src="assets/droply-icon.png" width="36" height="36" alt="">Droply</a>
+    <a href="downloads/Droply-Android.apk?v=20261203-3" download="Droply-Android.apk">Android APK</a>
+    <a href="downloads/Droply-macOS.dmg" download="Droply-macOS.dmg">macOS DMG</a>
+    <a href="https://github.com/wanrd/Droply">GitHub ↗</a>
+    <a href="https://github.com/wanrd">by wanrd</a>
   </footer>
-
-  <script src="app.js?v=49" defer></script>
+  <script src="app.js?v=50" defer></script>
 </body>
 </html>
